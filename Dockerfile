@@ -42,14 +42,14 @@ RUN pip install --no-cache-dir \
     PyYAML==6.0.1
 
 # Expose FastAPI moderation service port
-EXPOSE 8001
+EXPOSE 8000
 
 # Healthcheck based on the /health endpoint exposed by main.py
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
     CMD curl -fsS http://127.0.0.1:${PORT}/health || exit 1
 
 # Port mặc định cho moderation service (NestJS AI_MODERATION_URL đang dùng .../api/v1)
-ENV PORT=8001
+ENV PORT=8000
 
 # 1 worker để không nhân đôi RAM. Bind 0.0.0.0 để gateway/proxy (docker, HF, Railway) truy cập được.
 CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT} --workers 1"]

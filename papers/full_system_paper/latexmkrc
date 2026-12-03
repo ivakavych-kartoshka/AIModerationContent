@@ -1,9 +1,4 @@
-$pdf_mode = 5;
-$xelatex = 'xelatex -interaction=nonstopmode -halt-on-error';
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode';
 $bibtex = 'bibtex -interaction=nonstopmode';
-$biber = 'biber';
-$bibtex_use = 1;
-$xelatex_engines = 'xelatex';
-$german = 'ngerman';
-$italian = 'italian';
-$nohyperref = 0;
+$bibtex_use = 2;
