@@ -72,6 +72,17 @@ class RoutedRuleResult:
         }
 
 
+_VI_CHARS = frozenset(
+    "ăâđêôơưĂÂĐÊÔƠƯ"
+    "àáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ"
+    "ÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬÈÉẺẼẸỀẾỂỄỆÌÍỈĨỊÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢÙÚỦŨỤỪỨỬỮỰỲÝỶỸỴ"
+)
+
+
+def _has_vietnamese_diacritics(text: str) -> bool:
+    return any(ch in _VI_CHARS for ch in text)
+
+
 class LanguageRouter:
     """Route raw text to the appropriate :class:`RuleEngine`(s)."""
 
@@ -158,6 +169,15 @@ class LanguageRouter:
         if lang == "other":
             lang = self.config.fallback_lang
 
+        # Even if a short Vietnamese swear (e.g. "đụ") is embedded in a long
+        # English sentence (< mix_floor), Vietnamese diacritics force mix mode.
+        if lang == "en" and _has_vietnamese_diacritics(raw):
+            lang = "mix"
+        elif lang == "vi" and self.config.use_both_for_mix:
+            en_engine = self._engine_for("en")
+            if en_engine is not None and en_engine.analyze(raw).get("matches"):
+                lang = "mix"
+
         aggregate = RoutedRuleResult(
             lang=lang,
             confidence=confidence,
@@ -183,8 +203,13 @@ class LanguageRouter:
         if not engines_to_run and self._default_engine is not None:
             engines_to_run.append((lang, self._default_engine))
 
-        # Scan each segment with its language's engine when possible.
-        if self.config.segment_by_language and segments:
+        # For mixed/multilingual text, scan full text with every selected engine
+        # so embedded words in either language are never missed by segmentation.
+        if lang in ("mix", "multilingual") or not (self.config.segment_by_language and segments):
+            for name, engine in engines_to_run:
+                result = engine.analyze(raw)
+                _merge_routed_result(aggregate, name, result)
+        else:
             for seg in segments:
                 seg_lang = seg.lang if seg.lang in ("vi", "en") else lang
                 engine = self._engine_for(seg_lang)
@@ -192,11 +217,6 @@ class LanguageRouter:
                     continue
                 result = engine.analyze(seg.text)
                 _merge_routed_result(aggregate, seg_lang, result)
-        else:
-            # Whole-text scan with every selected engine.
-            for name, engine in engines_to_run:
-                result = engine.analyze(raw)
-                _merge_routed_result(aggregate, name, result)
 
         # Derive the clean score like fusion does: rule_clean = 1 - max(hate, offensive)
         aggregate.rule_clean_score = max(0.0, min(1.0, 1.0 - max(aggregate.rule_hate_score, aggregate.rule_offensive_score)))

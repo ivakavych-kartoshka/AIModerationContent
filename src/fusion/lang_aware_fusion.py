@@ -183,6 +183,61 @@ class LangAwareFusion:
         # Among labels above threshold, pick the highest score (ties -> leftmost).
         return int(np.argmax(np.where(thresholded, scores, -np.inf)))
 
+    def _predict_mixed(self, raw: str, segments: Sequence[Any]) -> Optional[np.ndarray]:
+        """Run ``vi`` and ``en`` AI predictors on language-separated chunks + sliding windows."""
+        import re
+
+        tokens = raw.split()
+        vi_tokens = [
+            tok for tok in tokens
+            if any(ord(ch) > 127 for ch in tok)
+        ]
+        en_tokens = [
+            tok for tok in tokens
+            if tok.isascii() and any(ch.isalpha() for ch in tok)
+        ]
+
+        def _windowed(toks: List[str], size: int = 120) -> List[str]:
+            if not toks:
+                return []
+            return [" ".join(toks[i : i + size]) for i in range(0, len(toks), size)]
+
+        candidates: List[np.ndarray] = []
+        for target_lang in ("vi", "en"):
+            if target_lang not in self.models:
+                continue
+            inputs: List[str] = []
+            if len(tokens) <= 160:
+                inputs.append(raw)
+            seg_texts = [
+                str(s.get("text", "") if isinstance(s, Mapping) else getattr(s, "text", "")).strip()
+                for s in (segments or ())
+                if (s.get("lang") if isinstance(s, Mapping) else getattr(s, "lang", None)) == target_lang
+            ]
+            joined = " ".join(t for t in seg_texts if t)
+            if joined and joined not in inputs:
+                inputs.append(joined)
+            lang_toks = vi_tokens if target_lang == "vi" else en_tokens
+            for chunk in _windowed(lang_toks, 100 if target_lang == "en" else 160):
+                if chunk and chunk not in inputs:
+                    inputs.append(chunk)
+            # Also scan sentence-level chunks for long texts so end-of-post toxicity is not truncated
+            if len(tokens) > 160:
+                for sent in re.split(r"[\n.!?]+", raw):
+                    s = sent.strip()
+                    if s and s not in inputs and len(s.split()) <= 160:
+                        inputs.append(s)
+            if not inputs:
+                continue
+            out = _PredictorAdapter(self.models[target_lang])(inputs)
+            if out is not None:
+                for row in out:
+                    candidates.append(row.reshape(1, -1))
+        if not candidates:
+            return None
+        # Pick the prediction with highest violation risk (HATE + OFFENSIVE).
+        return max(candidates, key=lambda row: float(row[0][0] + row[0][1]))
+
     def analyze(self, text: object) -> LangFusionResult:
         raw = "" if text is None else str(text)
         routed: RoutedRuleResult = self.router.route(raw)
@@ -192,13 +247,20 @@ class LangAwareFusion:
             model_lang = "multilingual"
         alpha = self._alpha_for(lang if lang in self.alphas else model_lang)
 
-        adapter = self._adapter_for(model_lang)
-        proba = adapter([raw])
+        if model_lang == "multilingual" and "multilingual" not in self.models and any(k in self.models for k in ("vi", "en")):
+            proba = self._predict_mixed(raw, routed.segments)
+        else:
+            adapter = self._adapter_for(model_lang)
+            proba = adapter([raw])
         ai_used = proba is not None
         rule_hate = np.array([routed.rule_hate_score], dtype=float)
         rule_offensive = np.array([routed.rule_offensive_score], dtype=float)
         if ai_used:
             fused = fuse_scores(proba, rule_hate, rule_offensive, alpha)
+            # Do not let long-text blending dilute a confirmed high-severity rule HATE match.
+            if lang in ("mix", "multilingual") and routed.rule_hate_score >= 0.70 and fused[0][0] < routed.rule_hate_score:
+                fused[0][0] = float(routed.rule_hate_score)
+                fused[0][2] = max(0.0, 1.0 - fused[0][0] - fused[0][1])
         else:
             fused = rule_pseudo_proba(rule_hate, rule_offensive)
 
