@@ -11,19 +11,56 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("sensitiveai-api")
 
 # ---------------------------------------------------------------------------
-# Hybrid moderation: Rule Engine + language detection
+# Hybrid moderation: Rule Engine + Language Detection + AI Classifiers
 # ---------------------------------------------------------------------------
+BASE_DIR = Path(__file__).resolve().parent
+AI_MODELS_LOADED: List[str] = []
+
 try:
+    from src.fusion.lang_aware_fusion import LangAwareFusion
+    from src.inference.predictor import CheckpointPredictor
     from src.langid.detector import LanguageDetector
     from src.routing.language_router import LanguageRouter
 
     _detector = LanguageDetector()
-    _router = LanguageRouter.from_config_files()
+    _router_cfg = BASE_DIR / "configs" / "language_router_tuned.yaml"
+    if not _router_cfg.is_file():
+        _router_cfg = BASE_DIR / "configs" / "language_router.yaml"
+    _router = LanguageRouter.from_config_files(router_config_path=_router_cfg)
+
+    def _resolve_vi_checkpoint() -> Path:
+        base = BASE_DIR / "outputs" / "reports" / "sensitiveai-vi-custom"
+        ptr = base / "run_pointer.txt"
+        run_name = ptr.read_text(encoding="utf-8").strip() if ptr.is_file() else "run_009"
+        return base / run_name / "best_model"
+
+    _models: dict[str, Any] = {}
+    _vi_ckpt = _resolve_vi_checkpoint()
+    if _vi_ckpt.is_dir():
+        _models["vi"] = CheckpointPredictor(_vi_ckpt, head="custom", max_length=256)
+        AI_MODELS_LOADED.append("vi:sensitiveai-vi-custom")
+    else:
+        logger.warning("Vietnamese AI checkpoint not found at %s", _vi_ckpt)
+
+    _en_ckpt = BASE_DIR / "outputs" / "reports" / "sensitiveai-en-stage2" / "run_001" / "best_model"
+    if _en_ckpt.is_dir():
+        _models["en"] = CheckpointPredictor(_en_ckpt, head="standard", max_length=128)
+        AI_MODELS_LOADED.append("en:sensitiveai-en-stage2")
+    else:
+        logger.warning("English AI checkpoint not found at %s", _en_ckpt)
+
+    _fusion = LangAwareFusion(
+        router=_router,
+        models=_models,
+        alphas=_router.config.alphas,
+    )
     HYBRID_AVAILABLE = True
+    logger.info("Hybrid AI+Rule moderation ready (models=%s)", AI_MODELS_LOADED)
 except Exception as exc:  # pragma: no cover - defensive fallback
     logger.warning("Hybrid system unavailable, falling back to keyword heuristic: %s", exc)
     _detector = None
     _router = None
+    _fusion = None
     HYBRID_AVAILABLE = False
 
 
@@ -123,7 +160,12 @@ class ModerationResponse(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "sensitiveai-moderation"}
+    return {
+        "status": "ok",
+        "service": "sensitiveai-moderation",
+        "hybrid_available": HYBRID_AVAILABLE,
+        "ai_models": AI_MODELS_LOADED,
+    }
 
 
 @app.post("/api/v1/moderate", response_model=ModerationResponse)
@@ -137,37 +179,38 @@ def moderate_content(request: ModerationRequest):
     text_lower = request.text.lower()
     language = detect_language(request.text)
 
-    # Try hybrid system (rule engine + language routing)
-    if HYBRID_AVAILABLE:
+    # Try hybrid system (LanguageRouter rule engine + VI/EN Transformer AI + fusion)
+    if HYBRID_AVAILABLE and _fusion is not None:
         try:
-            routed = _router.route(request.text)
-            hate_score = float(routed.rule_hate_score)
-            offensive_score = float(routed.rule_offensive_score)
-            
-            # Decision thresholds: high = BLOCK, medium = REVIEW, low = ALLOW
-            max_score = max(hate_score, offensive_score)
-            
-            if max_score >= 0.5:
+            fused = _fusion.analyze(request.text)
+            language = fused.lang or language
+            p_hate = float(fused.fused_scores.get("HATE", 0.0))
+            p_off = float(fused.fused_scores.get("OFFENSIVE", 0.0))
+            p_clean = float(fused.fused_scores.get("CLEAN", 0.0))
+            violation_score = max(p_hate, p_off)
+            raw_matches = fused.matches or []
+
+            if fused.label == "HATE" or violation_score >= 0.50:
                 decision = "BLOCK"
-                score = min(0.95, max_score + 0.25)
+                score = round(min(0.99, violation_score), 4)
                 categories = []
-                if hate_score >= 0.3:
+                if p_hate >= 0.30 or fused.label == "HATE":
                     categories.append("HATE")
-                if offensive_score >= 0.3:
+                if p_off >= 0.30 or fused.label == "OFFENSIVE":
                     categories.append("OFFENSIVE")
-                matches = routed.matches if routed.matches else []
-            elif max_score >= 0.3:
+                matches = raw_matches
+            elif fused.label == "OFFENSIVE" or violation_score >= 0.30:
                 decision = "REVIEW"
-                score = max_score
-                categories = ["SUSPICIOUS"]
-                matches = []
+                score = round(violation_score, 4)
+                categories = ["OFFENSIVE" if p_off >= p_hate else "HATE"]
+                matches = raw_matches
             else:
                 decision = "ALLOW"
-                score = 1.0 - max_score
+                score = round(p_clean, 4)
                 categories = []
                 matches = []
         except Exception as e:
-            logger.warning("Rule engine failed, falling back to keyword heuristic: %s", e)
+            logger.warning("Hybrid AI+Rule failed, falling back to keyword heuristic: %s", e)
             decision, score, categories, matches = _fallback_heuristic(text_lower)
     else:
         # Fallback to simple keyword heuristic

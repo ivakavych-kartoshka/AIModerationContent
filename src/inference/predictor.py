@@ -41,7 +41,12 @@ class CheckpointPredictor:
         self.max_length = int(max_length)
         self.batch_size = int(batch_size)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        self.tokenizer = AutoTokenizer.from_pretrained(str(checkpoint), use_fast=True)
+        try:
+            self.tokenizer = AutoTokenizer.from_pretrained(str(checkpoint), use_fast=True)
+        except AttributeError:
+            self.tokenizer = AutoTokenizer.from_pretrained(
+                str(checkpoint), use_fast=True, extra_special_tokens={}
+            )
         if head == "custom":
             self.model = CustomHeadModel.from_pretrained(checkpoint)
         else:
