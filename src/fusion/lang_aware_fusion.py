@@ -238,6 +238,27 @@ class LangAwareFusion:
         # Pick the prediction with highest violation risk (HATE + OFFENSIVE).
         return max(candidates, key=lambda row: float(row[0][0] + row[0][1]))
 
+    def _predict_chunked(self, raw: str, model_lang: str) -> Optional[np.ndarray]:
+        """Score text with ``model_lang``, chunking long texts so tail violations are not truncated."""
+        import re
+
+        adapter = self._adapter_for(model_lang)
+        tokens = raw.split()
+        window = 80 if model_lang == "en" else 160
+        if len(tokens) <= window:
+            return adapter([raw])
+
+        inputs: List[str] = [" ".join(tokens[i : i + window]) for i in range(0, len(tokens), window)]
+        for sent in re.split(r"[\n.!?]+", raw):
+            s = sent.strip()
+            if s and s not in inputs and len(s.split()) <= window:
+                inputs.append(s)
+        out = adapter(inputs)
+        if out is None:
+            return None
+        candidates = [row.reshape(1, -1) for row in out]
+        return max(candidates, key=lambda row: float(row[0][0] + row[0][1]))
+
     def analyze(self, text: object) -> LangFusionResult:
         raw = "" if text is None else str(text)
         routed: RoutedRuleResult = self.router.route(raw)
@@ -250,17 +271,18 @@ class LangAwareFusion:
         if model_lang == "multilingual" and "multilingual" not in self.models and any(k in self.models for k in ("vi", "en")):
             proba = self._predict_mixed(raw, routed.segments)
         else:
-            adapter = self._adapter_for(model_lang)
-            proba = adapter([raw])
+            proba = self._predict_chunked(raw, model_lang)
         ai_used = proba is not None
         rule_hate = np.array([routed.rule_hate_score], dtype=float)
         rule_offensive = np.array([routed.rule_offensive_score], dtype=float)
         if ai_used:
             fused = fuse_scores(proba, rule_hate, rule_offensive, alpha)
-            # Do not let long-text blending dilute a confirmed high-severity rule HATE match.
-            if lang in ("mix", "multilingual") and routed.rule_hate_score >= 0.70 and fused[0][0] < routed.rule_hate_score:
+            # Do not let alpha=1.00 or long-text blending suppress confirmed rule violations.
+            if routed.rule_hate_score >= 0.50 and fused[0][0] < routed.rule_hate_score:
                 fused[0][0] = float(routed.rule_hate_score)
-                fused[0][2] = max(0.0, 1.0 - fused[0][0] - fused[0][1])
+            if routed.rule_offensive_score >= 0.50 and fused[0][1] < routed.rule_offensive_score:
+                fused[0][1] = float(routed.rule_offensive_score)
+            fused[0][2] = max(0.0, 1.0 - fused[0][0] - fused[0][1])
         else:
             fused = rule_pseudo_proba(rule_hate, rule_offensive)
 
