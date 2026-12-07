@@ -30,14 +30,23 @@ image = (
         "vi_dst = pathlib.Path('/app/outputs/reports/sensitiveai-vi-custom/run_009/best_model'); "
         "en_dst.mkdir(parents=True, exist_ok=True); vi_dst.mkdir(parents=True, exist_ok=True); "
         "[shutil.copy2(p, en_dst / p.name) for p in root.iterdir() if p.is_file()]; "
-        "[shutil.copy2(p, vi_dst / p.name) for p in (root / 'vi_best_model').iterdir() if p.is_file()]\"",
+        "shutil.copytree(root / 'vi_best_model', vi_dst, dirs_exist_ok=True)\"",
     )
+    .pip_install("scikit-learn>=1.3", "pandas>=2.0")
     .add_local_file("main.py", remote_path="/app/main.py")
     .add_local_dir("src", remote_path="/app/src", ignore=["**/__pycache__", "**/*.pyc"])
     .add_local_dir("configs", remote_path="/app/configs", ignore=["**/__pycache__", "**/*.pyc"])
     .add_local_file(
         "outputs/reports/sensitiveai-vi-custom/run_pointer.txt",
         remote_path="/app/outputs/reports/sensitiveai-vi-custom/run_pointer.txt",
+    )
+    .add_local_file(
+        "data/processed/lexicon/verified_lexicon.csv",
+        remote_path="/app/data/processed/lexicon/verified_lexicon.csv",
+    )
+    .add_local_file(
+        "data/processed/lexicon/verified_lexicon_en_combined.csv",
+        remote_path="/app/data/processed/lexicon/verified_lexicon_en_combined.csv",
     )
 )
 

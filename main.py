@@ -15,6 +15,7 @@ logger = logging.getLogger("sensitiveai-api")
 # ---------------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 AI_MODELS_LOADED: List[str] = []
+HYBRID_ERROR: Optional[str] = None
 
 try:
     from src.fusion.lang_aware_fusion import LangAwareFusion
@@ -57,6 +58,7 @@ try:
     HYBRID_AVAILABLE = True
     logger.info("Hybrid AI+Rule moderation ready (models=%s)", AI_MODELS_LOADED)
 except Exception as exc:  # pragma: no cover - defensive fallback
+    HYBRID_ERROR = f"{type(exc).__name__}: {exc}"
     logger.warning("Hybrid system unavailable, falling back to keyword heuristic: %s", exc)
     _detector = None
     _router = None
@@ -165,6 +167,7 @@ def health_check():
         "service": "sensitiveai-moderation",
         "hybrid_available": HYBRID_AVAILABLE,
         "ai_models": AI_MODELS_LOADED,
+        **({"hybrid_error": HYBRID_ERROR} if HYBRID_ERROR else {}),
     }
 
 
