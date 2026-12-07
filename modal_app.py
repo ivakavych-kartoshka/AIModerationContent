@@ -24,9 +24,13 @@ image = (
         "python -c \"from transformers import AutoModel, AutoTokenizer; "
         "AutoTokenizer.from_pretrained('microsoft/mdeberta-v3-base'); "
         "AutoModel.from_pretrained('microsoft/mdeberta-v3-base')\"",
-        "python -c \"from huggingface_hub import snapshot_download; "
-        "snapshot_download('phamkhavy/frevia-moderation-en-stage2', "
-        "local_dir='/app/outputs/reports/sensitiveai-en-stage2/run_001/best_model')\"",
+        "python -c \"import shutil, pathlib; from huggingface_hub import snapshot_download; "
+        "root = pathlib.Path(snapshot_download('phamkhavy/frevia-moderation-en-stage2')); "
+        "en_dst = pathlib.Path('/app/outputs/reports/sensitiveai-en-stage2/run_001/best_model'); "
+        "vi_dst = pathlib.Path('/app/outputs/reports/sensitiveai-vi-custom/run_009/best_model'); "
+        "en_dst.mkdir(parents=True, exist_ok=True); vi_dst.mkdir(parents=True, exist_ok=True); "
+        "[shutil.copy2(p, en_dst / p.name) for p in root.iterdir() if p.is_file()]; "
+        "[shutil.copy2(p, vi_dst / p.name) for p in (root / 'vi_best_model').iterdir() if p.is_file()]\"",
     )
     .add_local_file("main.py", remote_path="/app/main.py")
     .add_local_dir("src", remote_path="/app/src", ignore=["**/__pycache__", "**/*.pyc"])
@@ -34,10 +38,6 @@ image = (
     .add_local_file(
         "outputs/reports/sensitiveai-vi-custom/run_pointer.txt",
         remote_path="/app/outputs/reports/sensitiveai-vi-custom/run_pointer.txt",
-    )
-    .add_local_dir(
-        "outputs/reports/sensitiveai-vi-custom/run_009/best_model",
-        remote_path="/app/outputs/reports/sensitiveai-vi-custom/run_009/best_model",
     )
 )
 
