@@ -3,75 +3,79 @@
 \providecommand{\urlprefix}{URL }
 \providecommand{\doi}[1]{https://doi.org/#1}
 
-\bibitem{ahn2022evidence}
-Ahn, H.W., Kim, H., Lee, J.H., Chung, H.: A study of explainability methods for
-  hate speech detection. In: Proceedings of the 2022 Conference on Empirical
-  Methods in Natural Language Processing (EMNLP). pp. 1121--1132 (2022)
-
 \bibitem{bengio2009curriculum}
 Bengio, Y., Louradour, J., Collobert, R., Weston, J.: Curriculum learning. In:
-  Proceedings of the 26th International Conference on Machine Learning (ICML).
-  pp. 41--48 (2009)
-
-\bibitem{bojchevski2020fusing}
-Bojchevski, A., Ren, Z., Krstic, M., Ghosh, S., Wang, Z., Schick, S., Hovy, D.:
-  Fusing multilingual bidirectional transformer models with rule-based matching
-  in hate speech detection. In: Proceedings of the 2020 Conference on Empirical
-  Methods in Natural Language Processing (EMNLP). pp. 10--20 (2020)
+  Proceedings of the 26th Annual International Conference on Machine Learning
+  (ICML). pp. 41--48 (2009). \doi{10.1145/1553374.1553380}
 
 \bibitem{bontoriTdtu}
 {BonTori}: {R-ViHSD}: {TDTU} {YouTube}/{voz} extension of {ViHSD} (cleaned).
-  Hugging Face Datasets  (2025),
+  Hugging Face Datasets (2025),
   \url{https://huggingface.co/datasets/BonTori/vietnamese-hsd-cleaned}
 
 \bibitem{conneau2020xlmr}
 Conneau, A., Khandelwal, K., Goyal, N., Chaudhary, V., Wenzek, G., Guzm{\'a}n,
   F., Grave, E., Ott, M., Zettlemoyer, L., Stoyanov, V.: Unsupervised
-  cross-lingual representation learning at scale. Proceedings of the 58th
-  Annual Meeting of the Association for Computational Linguistics (ACL) pp.
-  8440--8451 (2020)
+  cross-lingual representation learning at scale. In: Proceedings of the 58th
+  Annual Meeting of the Association for Computational Linguistics (ACL). pp.
+  8440--8451 (2020). \doi{10.18653/v1/2020.acl-main.747}
 
 \bibitem{danilevsky2020survey}
-Danilevsky, N., Anastasiya, A., Zhuravetskaya, E., Dobrov, S.: Explainable ai
-  for hate speech detection: A survey. In: Proceedings of the 2020 Conference
-  on Empirical Methods in Natural Language Processing and the 9th International
-  Joint Conference on Natural Language Processing (EMNLP-IJCNLP). pp. 1--12
-  (2020)
+Danilevsky, M., Qian, K., Aharonov, R., Katsis, Y., Kawas, B., Sen, P.: A
+  survey of the state of explainable {AI} for natural language processing. In:
+  Proceedings of the 1st Conference of the Asia-Pacific Chapter of the
+  Association for Computational Linguistics and the 10th International Joint
+  Conference on Natural Language Processing (AACL-IJCNLP). pp. 447--459 (2020).
+  \doi{10.18653/v1/2020.aacl-main.46}
 
 \bibitem{davidson2017automated}
 Davidson, T., Warmsley, D., Macy, M., Weber, I.: Automated hate speech
-  detection and the problem of offensive language. In: Proceedings of the 11th
-  International AAAI Conference on Web and Social Media (ICWSM). pp. 512--515
-  (2017)
+  detection and the problem of offensive language. In: Proceedings of the
+  International AAAI Conference on Web and Social Media (ICWSM). vol.~11, pp.
+  512--515 (2017). \doi{10.1609/icwsm.v11i1.14955}
 
 \bibitem{efron1993bootstrap}
-Efron, B., Tibshirani, R.J.: An introduction to the bootstrap. Chapman \&
-  Hall/CRC  (1993)
+Efron, B., Tibshirani, R.J.: An Introduction to the Bootstrap. Chapman \&
+  Hall/CRC (1993). \doi{10.1007/978-1-4899-4541-9}
+
+\bibitem{gitari2015lexicon}
+Gitari, N.D., Zuping, Z., Damien, H., Long, J.: A lexicon-based approach for
+  hate speech detection. International Journal of Multimedia and Ubiquitous
+  Engineering  \textbf{10}(4),  215--230 (2015).
+  \doi{10.14257/ijmue.2015.10.4.21}
 
 \bibitem{lui2012langid}
-Lui, M., Baldwin, T.: Part-of-speech tagging, word embeddings, and language
-  identification in english. In: Proceedings of the First Workshop on NLP for
-  Social Media (NLP4SM) (2012)
+Lui, M., Baldwin, T.: \texttt{langid.py}: An off-the-shelf language
+  identification tool. In: Proceedings of the ACL 2012 System Demonstrations.
+  pp. 25--30 (2012), \url{https://aclanthology.org/P12-3005/}
 
 \bibitem{luu2021vihsd}
 Luu, S.T., Nguyen, K.V., Nguyen, N.L.T.: A large-scale dataset for hate speech
   detection on vietnamese social media texts. In: Advances and Trends in
-  Artificial Intelligence. Artificial Intelligence Practices (IEA/AIE). pp.
-  415--426. Lecture Notes in Computer Science, Springer (2021)
+  Artificial Intelligence. Artificial Intelligence Practices (IEA/AIE). Lecture
+  Notes in Computer Science, vol. 12798, pp. 415--426. Springer (2021).
+  \doi{10.1007/978-3-030-79457-6_35}
 
 \bibitem{macavaney2019hate}
 MacAvaney, S., Yao, H.R., Yang, E., Russell, K., Goharian, N., Frieder, O.:
   Hate speech detection: Challenges and solutions. PLOS ONE  \textbf{14}(8),
-  e0221152 (2019)
+  e0221152 (2019). \doi{10.1371/journal.pone.0221152}
+
+\bibitem{mathew2021hatexplain}
+Mathew, B., Saha, P., Yimam, S.M., Biemann, C., Goyal, P., Mukherjee, A.:
+  {HateXplain}: A benchmark dataset for explainable hate speech detection. In:
+  Proceedings of the AAAI Conference on Artificial Intelligence. vol.~35, pp.
+  14867--14875 (2021). \doi{10.1609/aaai.v35i17.17745}
 
 \bibitem{mcnemar1947note}
 McNemar, Q.: Note on the sampling error of the difference between correlated
-  proportions or percentages. Psychometrika  \textbf{12}(2),  153--157 (1947)
+  proportions or percentages. Psychometrika  \textbf{12}(2),  153--157 (1947).
+  \doi{10.1007/BF02295996}
 
 \bibitem{nguyen2020phobert}
 Nguyen, D.Q., Nguyen, A.T.: {PhoBERT}: Pre-trained language models for
   vietnamese. In: Findings of the Association for Computational Linguistics:
-  EMNLP 2020. pp. 1037--1042 (2020)
+  EMNLP 2020. pp. 1037--1042 (2020). \doi{10.18653/v1/2020.findings-emnlp.92}
 
 \bibitem{nguyen2026vicm}
 Nguyen, T.M., Nguyen, T.M.N., Huynh, T.V., Nguyen, K.V.: An effective
@@ -80,22 +84,26 @@ Nguyen, T.M., Nguyen, T.M.N., Huynh, T.V., Nguyen, K.V.: An effective
   \textbf{17}(2), ~69 (2026). \doi{10.1007/s13042-025-02904-6}
 
 \bibitem{pires2019multilingual}
-Pires, F., Martins, I., O'Connor, K., Ribeiro, M.T.: Multilingual modeling for
-  hate speech detection. In: Proceedings of the 2019 Conference on Empirical
-  Methods in Natural Language Processing and the 9th International Joint
-  Conference on Natural Language Processing (EMNLP-IJCNLP). pp. 10245--10256
-  (2019)
+Pires, T., Schlinger, E., Garrette, D.: How multilingual is multilingual
+  {BERT}? In: Proceedings of the 57th Annual Meeting of the Association for
+  Computational Linguistics (ACL). pp. 4996--5001 (2019).
+  \doi{10.18653/v1/P19-1493}
 
-\bibitem{vidgen2021directions}
-Vidgen, A., Bazan, A., Prins, A., Watkins, J., Hendricks, W., Barocas, H.,
-  Uminsky, D., Kiritchenko, S., Dredze, N.: Directions in controlled data:
-  Interpreting and mitigating information leakage in pre-trained language
-  models. In: Proceedings of the 2021 Conference on Empirical Methods in
-  Natural Language Processing (EMNLP) (2021)
+\bibitem{vidgen2020directions}
+Vidgen, B., Derczynski, L.: Directions in abusive language training data, a
+  systematic review: Garbage in, garbage out. PLOS ONE  \textbf{15}(12),
+  e0243300 (2020). \doi{10.1371/journal.pone.0243300}
 
 \bibitem{waseem2016hateful}
 Waseem, Z., Hovy, D.: Hateful symbols or hateful people? predictive features
-  for hate speech detection on twitter. In: Proceedings of NAACL-HLT Student
-  Research Workshop. pp. 88--93 (2016)
+  for hate speech detection on twitter. In: Proceedings of the NAACL Student
+  Research Workshop. pp. 88--93 (2016). \doi{10.18653/v1/N16-2013}
+
+\bibitem{wiegand2018inducing}
+Wiegand, M., Ruppenhofer, J., Schmidt, A., Greenberg, C.: Inducing a lexicon of
+  abusive words -- a feature-based approach. In: Proceedings of the 2018
+  Conference of the North American Chapter of the Association for Computational
+  Linguistics: Human Language Technologies (NAACL-HLT). pp. 1046--1056 (2018).
+  \doi{10.18653/v1/N18-1095}
 
 \end{thebibliography}

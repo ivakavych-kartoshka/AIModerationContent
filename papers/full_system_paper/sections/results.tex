@@ -5,14 +5,14 @@
 \subsection{Backbone Performance}
 \label{sec:results_backbones}
 
-Table~\ref{tab:backbones_full} reports the test performance of the four
+Table~\ref{tab:backbones_full} reports the test performance of the three
 Vietnamese and five English backbones.  For Vietnamese,
-\model{sensitiveai-vi-dlr2stage} achieves the highest macro-F1 (0.6638), while
-\model{sensitiveai-vi-custom} (0.6575) is selected for fusion analysis because
+\model{sensitiveai-vi-dlr2stage} achieves the highest macro-F1 (66.38\%), while
+\model{sensitiveai-vi-custom} (65.75\%) is selected for fusion analysis because
 its net change is the most balanced (23 corrections vs 15 regressions).  For
-English, \model{sensitiveai-en-stage2} leads with macro-F1 0.7722 and accuracy
-0.9080.  English backbones substantially outperform Vietnamese ones on macro-F1
-(averaging ~0.76 vs ~0.66) primarily due to higher OFFENSIVE F1 (0.94 vs 0.44),
+English, \model{sensitiveai-en-stage2} leads with 77.22\% macro-F1 and 90.80\%
+accuracy.  English backbones substantially outperform Vietnamese ones on macro-F1
+(averaging $\sim$76\% vs $\sim$66\%) primarily due to higher OFFENSIVE F1 (94\% vs 44\%),
 reflecting the larger clean/offensive balance in Davidson vs ViHSD.
 
 \subsection{Rule Engine Standalone Performance}
@@ -20,12 +20,12 @@ reflecting the larger clean/offensive balance in Davidson vs ViHSD.
 
 Standalone rule engines operate with thresholds tuned on validation.
 \begin{itemize}
-    \item \textbf{Vietnamese rule engine} (668 entries, thresholded): accuracy
-          0.5999, macro-F1 0.3452, HATE F1 0.2911, OFFENSIVE F1 0.0000 (missing
-          rules for milder offenses), CLEAN F1 0.7444.
+    \item \textbf{Vietnamese rule engine} (668 entries, thresholded): 59.99\% accuracy,
+          34.52\% macro-F1, 29.11\% HATE F1, 0.00\% OFFENSIVE F1 (missing
+          rules for milder offenses), and 74.44\% CLEAN F1.
     \item \textbf{English rule engine} (123 seed entries in evaluation,
-          upgraded to 818 in combined): accuracy 0.7058, macro-F1 0.5036,
-          HATE F1 0.1782, OFFENSIVE F1 0.8063, CLEAN F1 0.5264.
+          upgraded to 818 in combined): 70.58\% accuracy, 50.36\% macro-F1,
+          17.82\% HATE F1, 80.63\% OFFENSIVE F1, and 52.64\% CLEAN F1.
 \end{itemize}
 Standalone rules alone are insufficient for robust moderation (failing on
 OFFENSIVE in VI and HATE in EN), validating the hybrid design.
@@ -34,9 +34,9 @@ OFFENSIVE in VI and HATE in EN), validating the hybrid design.
 \label{sec:results_fusion}
 
 Table~\ref{tab:fusion_variants} (from the focused ViHSD study) shows that global
-$\alpha$ fusion improves macro-F1 slightly (0.6583), per-channel $\alpha$ reaches
-0.6593, and per-channel $\alpha$ + thresholds reaches 0.6602 (+0.0027 over AI).
-The paired-bootstrap difference is $-0.0027$ ($[-0.0079, +0.0027]$, $p=0.29$) and
+$\alpha$ fusion improves macro-F1 slightly (65.83\%), per-channel $\alpha$ reaches
+65.93\%, and per-channel $\alpha$ + thresholds reaches 66.02\% (+0.27\% over AI).
+The paired-bootstrap difference is $-0.27\%$ ($[-0.79\%, +0.27\%]$, $p=0.29$) and
 McNemar $p=0.26$, confirming accuracy neutrality.
 
 \input{tables/fusion_variants}
@@ -52,9 +52,9 @@ backbone-only inference with the full hybrid pipeline.
 
 Key findings on the bilingual benchmark:
 \begin{itemize}
-    \item \textbf{Overall performance}: The full pipeline reaches $87.10\%$ accuracy and macro-F1 $0.7781$ across the $9{,}158$ mixed stream, maintaining strong joint classification quality.
-    \item \textbf{Routing reliability}: The language detector achieves $99.81\%$ accuracy on standard sentences and $94.11\%$ strict accuracy on the noisy mixed stream ($6{,}658$ VI and $2{,}479$ EN correctly routed), with only $21$ fallback cases.
-    \item \textbf{Cross-lingual class asymmetry}: Vietnamese attains higher \hate{} F1 ($0.6051$ vs $0.4537$) due to denser lexicon support ($594$ \hate{} terms vs $86$ in EN), whereas English dominates \off{} F1 ($0.9270$ vs $0.4142$) due to Davidson dataset composition ($77.4\%$ \off{} vs ViHSD $6.65\%$).
+    \item \textbf{Overall performance and pooling effect}: The full pipeline reaches $87.10\%$ accuracy (the weighted average of $86.65\%$ VI and $88.34\%$ EN) and $77.81\%$ pooled macro-F1 across the $9{,}158$ mixed stream.  Notably, pooled macro-F1 ($77.81\%$) exceeds both per-language macro-F1s ($65.12\%$ VI, $74.49\%$ EN) due to class-prior pooling (Simpson's effect): in the pooled stream, each class is dominated by the language that performs strongest on it---ViHSD supplies $82.8\%$ of \hate{} and $93.0\%$ of \clean{}, while Davidson supplies $81.2\%$ of \off{}.
+    \item \textbf{Routing reliability}: The language detector achieves $99.81\%$ accuracy on standard sentences and $94.11\%$ strict routing accuracy on the noisy mixed stream, dispatching $6{,}658$ comments to VI, $2{,}479$ to EN (including a small number of short/accentless VI comments routed to EN), and $21$ to multilingual fallback.
+    \item \textbf{Cross-lingual class asymmetry}: Vietnamese attains higher \hate{} F1 ($60.51\%$ vs $45.37\%$) due to denser lexicon support ($594$ \hate{} terms vs $86$ in EN), whereas English dominates \off{} F1 ($92.70\%$ vs $41.42\%$) due to Davidson dataset composition ($77.4\%$ \off{} vs ViHSD $6.65\%$).
     \item \textbf{Calibration improvement}: End-to-end fusion achieves an ECE of $0.0759$, significantly improving calibration over raw backbone inference ($0.1143$ VI, $0.1022$ EN).
 \end{itemize}
 

@@ -58,15 +58,15 @@ miss, and teencode is its largest single category.
 \label{sec:ablation}
 
 Re-tuning and re-freezing the fusion once per switch, only one switch matters:
-removing the per-entry confidence costs 0.034 standalone macro-F1 (0.5258 to
-0.4914), almost all of it on \off{} (F1 0.2389 to 0.0600), and no other
-switch moves the standalone engine by more than 0.008.  Rescaling severity
+removing the per-entry confidence costs 3.44\% standalone macro-F1 (52.58\% to
+49.14\%), almost all of it on \off{} (F1 23.89\% to 6.00\%), and no other
+switch moves the standalone engine by more than 0.8\%.  Rescaling severity
 rewrites 1{,}046 of 6{,}680 rule scores yet changes no hybrid decision
 ($p=1.0$): $\alpha$ and $\tau$ re-tune.  Dropping the obfuscation views trades
 recall for precision (firings 1{,}052 $\to$ 779, precision on fired comments
 58.75\% $\to$ 69.58\%); fuzzy matching never fires (0 matches), and case-folding
 cannot be ablated because all 6{,}680 test comments are already lower-case.
-Inside the hybrid no switch leaves noise ($|\Delta|\le0.0012$): the channel
+Inside the hybrid no switch leaves noise ($|\Delta|\le 0.12\%$): the channel
 helps as a channel, not through its weights.
 
 \subsection{Language Detection and Routing Quality}
@@ -74,7 +74,7 @@ helps as a channel, not through its weights.
 
 Language identification is evaluated across two complementary benchmarks:
 (1)~\textbf{Standard sentences} (59{,}868 clean sentences from ViNLI and Leipzig Wortschatz): the detector reaches 99.81\% overall accuracy (99.97\% VI, 99.64\% EN) at 1.67\,ms mean latency (599.5 texts/s; P50 1.63\,ms, P95 1.90\,ms).
-(2)~\textbf{Noisy social-media stream} (9{,}158 mixed comments from ViHSD and Davidson): strict routing accuracy is 94.11\% (6{,}658 VI and 2{,}479 EN correctly routed). Short teencode and diacritic drops prompt conservative handling; fallback to \texttt{multilingual} occurs in only 21 cases, preserving robust dual-engine coverage.
+(2)~\textbf{Noisy social-media stream} (9{,}158 mixed comments from ViHSD and Davidson): strict routing accuracy is 94.11\%, with 6{,}658 comments dispatched to VI, 2{,}479 to EN, and 21 to \texttt{multilingual} fallback (the count of 2{,}479 routed to EN exceeds the 2{,}478 Davidson comments because a small subset of short or accentless Vietnamese comments is routed to EN). Short teencode and diacritic drops prompt conservative handling, while fallback preserves dual-engine coverage.
 
 \subsection{Posterior Calibration and Blind-Spot Coverage}
 \label{sec:calibration_blindspot}

@@ -22,7 +22,7 @@ ruling out a silently re-shuffled split.  Training contains 24{,}046 comments
 
 The test split is imbalanced: 83.05\% \clean{}, 10.30\% \hate{} and 6.65\%
 \off{}.  Accuracy is therefore a poor headline metric---a constant \clean{}
-predictor already reaches 0.8305---so macro-F1 is primary, always reported
+predictor already reaches 83.05\%---so macro-F1 is primary, always reported
 with per-class F1.  The 6{,}680 test rows contain 6{,}571 distinct texts,
 i.e. 109 duplicated rows.  They are kept because removing them would change
 the frozen test set; one appears twice among the 15 regressions, which
@@ -32,10 +32,9 @@ therefore cover 14 distinct texts.
 \label{sec:davidson}
 
 For English we use the Hate Speech and Offensive Language dataset
-\cite{davidson2017automated} (tdavidson/hate\_speech\_offensive on Hugging Face).
+\cite{davidson2017automated}.
 The original labels map 0 $\to$ \hate{}, 1 $\to$ \off{}, 2 $\to$ \clean{}.
-We use the fixed split in \texttt{data/splits\_en/} produced by the
-reproducible pipeline: train 19{,}816 (1{,}144 \hate{}, 15{,}342 \off{},
+We use the fixed stratified split produced by our reproducible pipeline: train 19{,}816 (1{,}144 \hate{}, 15{,}342 \off{},
 3{,}330 \clean{}), validation 2{,}477, test 2{,}478.  The English test split
 is also imbalanced but with a different profile (77.8\% \off{}, 5.8\% \hate{},
 16.4\% \clean{}).
@@ -83,15 +82,12 @@ The English rule engine uses a lexicon of \textbf{818 entries}, built by merging
 a 40-term manual seed set with 778 entries extracted from the Davidson training
 split (19{,}816 documents) using relaxed statistical parameters (min.\ doc
 frequency 5, min.\ lift 1.2, min.\ HATE precision 0.20, min.\ OFFENSIVE precision
-0.60, min.\ Wilson lower bound 0.15, min.\ prior margin 0.02).  The extraction
-result, stored in \texttt{verified\_lexicon\_en\_combined.csv} (version
-\texttt{v1-en-combined}) and configured via \texttt{configs/rule\_engine\_en.yaml},
-contains 86 \hate{}, 356 \off{}, and 376 \clean{} terms.
+0.60, min.\ Wilson lower bound 0.15, min.\ prior margin 0.02).  The resulting lexicon (version \texttt{v1-en-combined}) contains 86 \hate{}, 356 \off{}, and 376 \clean{} terms.
 
 The English lexicon is larger in raw count (818 vs. 668) but contains far fewer
 HATE terms (86 vs. 594) because the Davidson corpus has only 5.8\% HATE
-documents.  This asymmetry directly impacts the hybrid's HATE F1 (0.4537 EN vs
-0.6051 VI on the full-split evaluation) and is the highest-priority target for future
+documents.  This asymmetry directly impacts the hybrid's HATE F1 (45.37\% EN vs
+60.51\% VI on the full-split evaluation) and is the highest-priority target for future
 lexicon expansion.
 
 \paragraph{Ethics of examples.}

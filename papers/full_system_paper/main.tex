@@ -47,7 +47,7 @@
 \setlength{\emergencystretch}{3em}
 
 \usepackage{etoolbox}
-\patchcmd{\thebibliography}{\small}{\footnotesize}{}{}
+\patchcmd{\thebibliography}{\small}{\scriptsize}{}{}
 \let\oldthebibliography\thebibliography
 \let\endoldthebibliography\endthebibliography
 \renewenvironment{thebibliography}[1]{%
@@ -64,11 +64,11 @@
 \newcommand{\clean}{\textsc{clean}}
 
 \begin{document}
-\linespread{0.90}\selectfont
+\linespread{0.88}\selectfont
 
-\title{An Explainable Hybrid of Lexicon Rules and Multilingual Transformers for
+\title{A Hybrid of Lexicon Rules and Multilingual Transformers for
        Bilingual Hate Speech Detection: System Evaluation, Fusion and Latency}
-\titlerunning{Explainable Hybrid for Bilingual Hate Speech Detection}
+\titlerunning{Hybrid Rules and Transformers for Bilingual Hate Speech Detection}
 \author{
   Pham Kha Vy\inst{1}\,\orcidlink{0009-0008-1958-3070} \and
   Cao Hong Nga\inst{1}\textsuperscript{(*)}\,\orcidlink{0000-0003-0343-6523} \and
@@ -97,17 +97,19 @@ the outcome, and evasive spellings degrade recognition.  Conversely, lexicon
 systems lack full sentence context.  To address these issues, we propose
 \textbf{SensitiveAI}, a bilingual offensive and hate speech detection system
 that performs language identification and combines lexicon-based rule engines
-with language-specific fine-tuned transformers.  Evaluated on two standard
-benchmarks totaling 9{,}158 test samples---ViHSD (6{,}680 Vietnamese comments)
-and Davidson (2{,}478 English comments)---SensitiveAI reaches 87.10\%
-accuracy, 0.7781 macro-F1, and 9.07\,ms average latency (99.81\% language
-detection accuracy on standard sentences, 94.11\% on noisy social media).
-These results show that the hybrid approach adds value not only in
+with language-specific fine-tuned transformers.  Evaluated end-to-end on two
+standard benchmarks totaling 9{,}158 test samples, SensitiveAI attains 86.65\%
+accuracy and 65.12\% macro-F1 on Vietnamese ViHSD (6{,}680 comments) and
+88.34\% accuracy and 74.49\% macro-F1 on English Davidson (2{,}478 comments).
+Across the combined 9{,}158-sample stream, the pipeline reaches 87.10\%
+accuracy, 77.81\% pooled macro-F1, and 9.07\,ms average latency (99.81\%
+language detection accuracy on standard sentences, 94.11\% on noisy social
+media).  These results show that the hybrid approach adds value not only in
 classification metrics, but also in retrieving evidence and tracing the cause
 behind each decision.
 \end{abstract}
 \keywords{Hate speech \and multilingual transformers \and lexicon rules \and
-          hybrid fusion \and language-aware routing \and explainable AI.}
+          hybrid fusion \and language-aware routing \and bilingual content moderation.}
 
 \input{sections/introduction}
 \input{sections/related_work}

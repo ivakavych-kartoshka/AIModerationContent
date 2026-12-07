@@ -13,8 +13,8 @@ learning moderation systems.
 Among existing methods, transformer-based deep learning models are widely used
 for their ability to capture context and complex linguistic features.
 Multilingual models such as mDeBERTa-v3 and XLM-R show strong potential across
-datasets (0.65--0.68 macro-F1 on Vietnamese \hate{}/\off{}/\clean{} and
-0.77--0.81 on English).  However, high classification accuracy does not mean
+datasets (65--68\% macro-F1 on Vietnamese \hate{}/\off{}/\clean{} and
+77--81\% on English).  However, high classification accuracy does not mean
 the system can explain its final decision: when a comment is misclassified,
 identifying which words or contextual cues drove the prediction remains hard,
 and evasive forms (teencode, omitted diacritics, character substitutions,
@@ -33,12 +33,12 @@ that detects input language and routes text to the appropriate modules:
 
 We evaluate across four principal axes:
 (1)~\textbf{Per-language backbones}: four Vietnamese and three English configurations on held-out test splits;
-(2)~\textbf{Rule engine standalone}: macro-F1 0.345 (VI) and 0.504 (EN);
+(2)~\textbf{Rule engine standalone}: macro-F1 34.52\% (VI) and 50.36\% (EN);
 (3)~\textbf{Fusion variants}: global $\alpha$, per-channel $\alpha$, per-class thresholds, and logistic meta-classifier; and
-(4)~\textbf{End-to-end mixed benchmark}: 9{,}158 comments (6{,}680 ViHSD + 2{,}478 Davidson), attaining 87.10\% accuracy, macro-F1 0.7781, 9.07\,ms average latency, and 110.2 texts/s throughput.
+(4)~\textbf{End-to-end mixed benchmark}: 9{,}158 comments (6{,}680 ViHSD + 2{,}478 Davidson), attaining 87.10\% accuracy, 77.81\% macro-F1, 9.07\,ms average latency, and 110.2 texts/s throughput.
 
 The headline finding is \emph{not} a large jump in accuracy: on ViHSD the
-hybrid gains 0.0027 macro-F1 (8 comments, $p=0.29$).  Rather, the contribution
+hybrid gains +0.27\% macro-F1 (8 comments, $p=0.29$).  Rather, the contribution
 is full provenance for all 38 changed decisions (23 corrections, 15 regressions)
 and a concrete design agenda—evidence-gated fusion, profanity vs. political
 entry separation, negation and accent-less matching restoration—for turning a

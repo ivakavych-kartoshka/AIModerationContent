@@ -9,7 +9,7 @@ The result is better read as a successful audit: 38 of 6{,}680 decisions change,
 each described by a channel, a direction and a mechanism.  Moreover, the
 end-to-end bilingual evaluation demonstrates deployment viability (87.10\%
 accuracy, 9.07 ms latency, 110.2 texts/s throughput), showing that a hybrid architecture can
-be both explainable and production-ready.
+be both auditable and production-ready.
 
 \emph{Triage and accountability.}  A queue can sort comments by whether the
 decision was rule-supported: a \hate{} decision with a matched span and
@@ -19,7 +19,7 @@ the entry and the arithmetic are what a platform can defend in policy terms.
 \emph{Editing and diagnosis.}  Adding a slur variant is a configuration change,
 not a retraining run, and an edit affects the \hate{} channel (weight 0.8) far
 more than the others.  The decomposition exists only because the channels are
-separate: a monolithic classifier improving by 0.0027 macro-F1 would give no
+separate: a monolithic classifier improving by 0.27\% macro-F1 would give no
 handle on whether the change was lexical or neural.
 
 \subsection{Why Accuracy Does Not Move (Much)}
@@ -37,11 +37,11 @@ corrections.  Neutrality is a \emph{choice}, not an absence of signal.
 \subsection{The Bilingual Asymmetry}
 \label{sec:asymmetry_bilingual}
 
-The mixed evaluation reveals a clear language gap: HATE F1 VI 0.6051 vs EN
-0.4537 (Vietnamese lexicon has 594 HATE entries versus English 86; Davidson
-training only 5.8\% HATE), OFFENSIVE F1 EN 0.9270 vs VI 0.4142 (English
+The mixed evaluation reveals a clear language gap: HATE F1 VI 60.51\% vs EN
+45.37\% (Vietnamese lexicon has 594 HATE entries versus English 86; Davidson
+training only 5.8\% HATE), OFFENSIVE F1 EN 92.70\% vs VI 41.42\% (English
 backbone aligns with Davidson's 77.8\% OFFENSIVE majority; ViHSD only 6.65\%
-OFFENSIVE), CLEAN F1 VI 0.9344 vs EN 0.8541 (English experiences mild
+OFFENSIVE), CLEAN F1 VI 93.44\% vs EN 85.41\% (English experiences mild
 over-flagging on clean text). This asymmetry is data-driven: lexicon extraction
 from corpora with different class priors produces different coverage.
 
@@ -57,7 +57,7 @@ Five design changes follow from our empirical findings:
 
 \subsection{Limitations}
 \label{sec:limitations}
-Results rely on ViHSD and Davidson benchmarks with seed-42 backbones; neural run-to-run variance remains unestimated, and the small $+0.0027$ macro-F1 ViHSD delta is within seed noise. The Vietnamese rule engine tuned away accentless matching and negation discounting on validation, while the English lexicon lacks minority \hate{} entries ($86$ terms vs.\ $594$ VI), keeping English \hate{} F1 at $0.45$. Furthermore, fallback handling on mixed segments degenerates to rule-only decisions, and human utility of the generated provenance is not empirically measured.
+Results rely on ViHSD and Davidson benchmarks with seed-42 backbones; neural run-to-run variance remains unestimated, and the small $+0.27\%$ macro-F1 ViHSD delta is within seed noise. The Vietnamese rule engine tuned away accentless matching and negation discounting on validation, while the English lexicon lacks minority \hate{} entries ($86$ terms vs.\ $594$ VI), keeping English \hate{} F1 at $45.37\%$. Furthermore, fallback handling on mixed segments degenerates to rule-only decisions, and human utility of the generated provenance is not empirically measured.
 
 \subsection{Ethical Considerations}
 \label{sec:ethics}
