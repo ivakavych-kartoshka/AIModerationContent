@@ -18,11 +18,11 @@ reflecting the larger clean/offensive balance in Davidson vs ViHSD.
 \subsection{Rule Engine Standalone Performance}
 \label{sec:results_rule}
 
-Standalone rule engines operate with thresholds tuned on validation.
+Standalone rule engines operate with validation-tuned frozen thresholds:
 \begin{itemize}
-    \item \textbf{Vietnamese rule engine} (668 entries, thresholded): 59.99\% accuracy,
-          34.52\% macro-F1, 29.11\% HATE F1, 0.00\% OFFENSIVE F1 (missing
-          rules for milder offenses), and 74.44\% CLEAN F1.
+    \item \textbf{Vietnamese rule engine} (668 entries, frozen thresholds, Table~\ref{tab:fusion_variants}): 84.21\% accuracy,
+          52.58\% macro-F1, 41.02\% HATE F1, 23.89\% OFFENSIVE F1, and 92.84\% CLEAN F1
+          (with raw argmax dropping to 47.14\% macro-F1 and 0.00\% OFFENSIVE F1).
     \item \textbf{English rule engine} (123 seed entries in evaluation,
           upgraded to 818 in combined): 70.58\% accuracy, 50.36\% macro-F1,
           17.82\% HATE F1, 80.63\% OFFENSIVE F1, and 52.64\% CLEAN F1.
@@ -36,7 +36,7 @@ OFFENSIVE in VI and HATE in EN), validating the hybrid design.
 Table~\ref{tab:fusion_variants} (from the focused ViHSD study) shows that global
 $\alpha$ fusion improves macro-F1 slightly (65.83\%), per-channel $\alpha$ reaches
 65.93\%, and per-channel $\alpha$ + thresholds reaches 66.02\% (+0.27\% over AI).
-The paired-bootstrap difference is $-0.27\%$ ($[-0.79\%, +0.27\%]$, $p=0.29$) and
+The paired-bootstrap difference (hybrid minus AI) is $+0.27\%$ ($[-0.27\%, +0.79\%]$, $p=0.29$) and
 McNemar $p=0.26$, confirming accuracy neutrality.
 
 \input{tables/fusion_variants}

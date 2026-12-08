@@ -12,7 +12,7 @@ learning moderation systems.
 
 Among existing methods, transformer-based deep learning models are widely used
 for their ability to capture context and complex linguistic features.
-Multilingual models such as mDeBERTa-v3 and XLM-R show strong potential across
+Multilingual models such as mDeBERTa-v3 \cite{he2023debertav3} and XLM-R \cite{conneau2020xlmr} show strong potential across
 datasets (65--68\% macro-F1 on Vietnamese \hate{}/\off{}/\clean{} and
 77--81\% on English).  However, high classification accuracy does not mean
 the system can explain its final decision: when a comment is misclassified,
@@ -32,8 +32,8 @@ that detects input language and routes text to the appropriate modules:
 (5)~a language-aware fusion module combining AI probabilities and rule pseudo-probabilities with language-specific weights ($\alpha_{\text{VI}}=0.70$, $\alpha_{\text{EN}}=0.70$, $\alpha_{\text{mix}}=0.65$, $\alpha_{\text{multi}}=0.80$) and per-class thresholds.
 
 We evaluate across four principal axes:
-(1)~\textbf{Per-language backbones}: four Vietnamese and three English configurations on held-out test splits;
-(2)~\textbf{Rule engine standalone}: macro-F1 34.52\% (VI) and 50.36\% (EN);
+(1)~\textbf{Per-language backbones}: three Vietnamese and five English configurations on held-out test splits;
+(2)~\textbf{Rule engine standalone}: macro-F1 52.58\% (VI, frozen thresholds) and 50.36\% (EN);
 (3)~\textbf{Fusion variants}: global $\alpha$, per-channel $\alpha$, per-class thresholds, and logistic meta-classifier; and
 (4)~\textbf{End-to-end mixed benchmark}: 9{,}158 comments (6{,}680 ViHSD + 2{,}478 Davidson), attaining 87.10\% accuracy, 77.81\% macro-F1, 9.07\,ms average latency, and 110.2 texts/s throughput.
 

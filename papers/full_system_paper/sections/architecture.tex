@@ -43,8 +43,8 @@ scores with a temperature of 1.0.
 \label{sec:checkpoints}
 
 We deploy distinct fine-tuned checkpoints per language:
-(1)~\textbf{VI}: \model{sensitiveai-vi-custom} (custom head, validation macro-F1 65.90\%), trained with curriculum loss, focal loss, label smoothing, and differential learning rates (encoder 2e-5, head 5e-4; max length 256); and
-(2)~\textbf{EN}: \model{sensitiveai-en-stage2} (standard head, validation macro-F1 77.22\%), trained via a two-stage head-first protocol with cosine scheduling (max length 128). Inference runs in batched mode (size 32) on GPU.
+(1)~\textbf{VI}: \model{sensitiveai-vi-custom} (custom head, test macro-F1 65.75\%, Table~\ref{tab:backbones_full}), trained with curriculum loss, focal loss, label smoothing, and differential learning rates (encoder 2e-5, head 5e-4; max length 256); and
+(2)~\textbf{EN}: \model{sensitiveai-en-stage2} (standard head, test macro-F1 77.22\%, Table~\ref{tab:backbones_full}), trained via a two-stage head-first protocol with cosine scheduling (max length 128). Inference runs in batched mode (size 32) on GPU.
 
 \subsection{Language-Aware Fusion}
 \label{sec:fusion}
@@ -60,4 +60,4 @@ with $\alpha$ per language (VI/EN 0.70, MIX 0.65, MULTILINGUAL 0.80) and
 per-class decision thresholds $\tau_H, \tau_O, \tau_C$ tuned on validation
 macro-F1.  The meta-classifier (multinomial logistic on six features
 $[p_H,p_O,p_C,r_H,r_O,r_C]$) is also fitted on validation but found worse than
-simple fusion for EN (macro-F1 65.13\% vs 77.22\% AI-only on validation).
+simple fusion (test macro-F1 65.13\% vs.\ 65.75\% AI-only on ViHSD, Table~\ref{tab:fusion_variants}).

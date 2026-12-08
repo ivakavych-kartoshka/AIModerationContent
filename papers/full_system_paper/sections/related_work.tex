@@ -4,14 +4,14 @@
 
 \textbf{Vietnamese hate speech.}  The UIT-ViHSD corpus \cite{luu2021vihsd}
 established the three-class \hate{}/\off{}/\clean{} task.  Prior work has
-explored monolingual PhoBERT \cite{nguyen2020phobert}, multilingual mBERT/XLM-R
+explored monolingual PhoBERT \cite{nguyen2020phobert}, multilingual mBERT \cite{devlin2019bert}/XLM-R
 \cite{conneau2020xlmr}, and cross-lingual social-media modeling \cite{nguyen2026vicm}.
 Ensemble and curriculum learning \cite{bengio2009curriculum} raised macro-F1 to
 66--68\%, but the decision process remains opaque.
 
 \textbf{English hate speech.}  The Davidson et al. \cite{davidson2017automated}
 dataset (Hate Speech and Offensive Language) is a standard benchmark for
-fine-grained classes (\hate{}, \off{}, and \clean{}).  Fine-tuned BERT/RoBERTa
+fine-grained classes (\hate{}, \off{}, and \clean{}).  Fine-tuned BERT \cite{devlin2019bert}/RoBERTa \cite{liu2019roberta}
 reach 77--81\% macro-F1, while multi-view and interpretable models have been
 explored to address ambiguity and domain shifts \cite{macavaney2019hate}.
 

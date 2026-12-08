@@ -34,7 +34,8 @@ below roughly 0.7 the \hate{} channel no longer wins; two miss by exactly
 
 Among the 827 AI errors on ViHSD, 148 non-\clean{} comments have the rule
 firing in the correct direction and 151 \clean{} comments have the rule
-correctly silent, so the rule agrees with the gold label on 299 errors.  Fusion
+correctly silent, so the raw rule-channel signal aligns directionally with the
+gold label on 299 errors (before applying discrete argmax).  Fusion
 acts on 23 of them (7.7\%).  The remaining \textbf{132 missed corrections} are
 non-\clean{} cases where the rule already points the right way and the hybrid
 is still wrong.  Their median rule \hate{} score is 0.7609 (quartiles 0.67--0.85),
@@ -89,11 +90,13 @@ despite the fusion mechanism.  This is important for deployment: a system claimi
 high confidence should be trusted, and rule-backed decisions preserve confidence
 while uncertain cases benefit from conservative per-channel thresholds.
 
-Among the 504 ViHSD comments missed by all six AI backbones (Table~\ref{tab:blind-spot-504}),
+Among the 504 ViHSD comments missed by all six Vietnamese mDeBERTa-v3 training variants (including the three representative VI backbones in Table~\ref{tab:backbones_full}, see Table~\ref{tab:blind-spot-504}),
 the Rule Engine recovers 124 (24.6\%), split across HATE (39) and CLEAN (85) classes.
 The remaining 380 hard cases are errors by both subsystems, indicating fundamental
-ambiguity or minority-class sparsity.  The 290 cases where Rule Engine alone succeeds
-(and AI fails) confirm that lexical patterns provide orthogonal signal; however, the
+ambiguity or minority-class sparsity.  The 290 cases where the discrete
+standalone Rule Engine prediction succeeds (and AI fails, vs.\ 299 raw
+directional-signal alignments in Sect.~\ref{sec:missed_corrections}) confirm that
+lexical patterns provide orthogonal signal; however, the
 low coverage of rule firing (15.75\% of all comments) limits the ceiling on hybrid
 improvement.  This trade-off is by design: a conservative system that rarely flags
 clean text reduces false positives at the cost of missing some violations.
@@ -107,6 +110,6 @@ clean text reduces false positives at the cost of missing some violations.
 
 To assess domain robustness and avoid false positives on clean out-of-domain text,
 we evaluate the English backbone on the Wortschatz Leipzig
-2015 English News Corpus, a neutral 30k-sentence benchmark. On 9,879 test sentences,
+2015 English News Corpus, a neutral 30k-sentence benchmark. On 9{,}879 test sentences,
 the classifier predicts 99.89\% CLEAN (7 HATE, 4 OFFENSIVE), confirming the model does
-not over-flag neutral text, with throughput sustaining 321.8 texts/sec (3.1 ms per sentence).
+not over-flag neutral text, with throughput sustaining 321.8\,texts/s (3.1\,ms per sentence).

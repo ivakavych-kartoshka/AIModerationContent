@@ -2,6 +2,8 @@
 \providecommand\hyper@newdestlabel[2]{}
 \providecommand\HyField@AuxAddToFields[1]{}
 \providecommand\HyField@AuxAddToCoFields[2]{}
+\citation{he2023debertav3}
+\citation{conneau2020xlmr}
 \@writefile{toc}{\contentsline {title}{A Hybrid of Lexicon Rules and Multilingual Transformers for Bilingual Hate Speech Detection: System Evaluation, Fusion and Latency}{1}{chapter.1}\protected@file@percent }
 \@writefile{toc}{\authcount {3}}
 \@writefile{toc}{\contentsline {author}{ Pham Kha Vy\,\orcidlinkX  {}{0009-0008-1958-3070}{} \and Cao Hong Nga\textsuperscript  {(*)}\,\orcidlinkX  {}{0000-0003-0343-6523}{} \and Jia-Ching Wang\textsuperscript  {(*)}\,\orcidlinkX  {}{0000-0003-0024-6732}{} }{1}{chapter.1}\protected@file@percent }
@@ -9,10 +11,13 @@
 \newlabel{sec:introduction}{{1}{1}{Introduction}{section.1}{}}
 \citation{luu2021vihsd}
 \citation{nguyen2020phobert}
+\citation{devlin2019bert}
 \citation{conneau2020xlmr}
 \citation{nguyen2026vicm}
 \citation{bengio2009curriculum}
 \citation{davidson2017automated}
+\citation{devlin2019bert}
+\citation{liu2019roberta}
 \citation{macavaney2019hate}
 \citation{gitari2015lexicon}
 \citation{waseem2016hateful,wiegand2018inducing}
@@ -26,14 +31,15 @@
 \citation{danilevsky2020survey}
 \citation{luu2021vihsd}
 \citation{davidson2017automated}
+\citation{luu2021vihsd}
 \citation{bontoriTdtu}
 \citation{nguyen2026vicm}
 \@writefile{toc}{\contentsline {section}{\numberline {3}Data and Lexicons}{3}{section.3}\protected@file@percent }
 \newlabel{sec:data}{{3}{3}{Data and Lexicons}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Vietnamese Corpus (ViHSD)}{3}{subsection.3.1}\protected@file@percent }
-\newlabel{sec:vihsd}{{3.1}{3}{Vietnamese Corpus (ViHSD)}{subsection.3.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}English Corpus (Davidson et al.)}{3}{subsection.3.2}\protected@file@percent }
-\newlabel{sec:davidson}{{3.2}{3}{English Corpus (Davidson et al.)}{subsection.3.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Vietnamese Corpus}{3}{subsection.3.1}\protected@file@percent }
+\newlabel{sec:vihsd}{{3.1}{3}{Vietnamese Corpus}{subsection.3.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}English Corpus}{3}{subsection.3.2}\protected@file@percent }
+\newlabel{sec:davidson}{{3.2}{3}{English Corpus}{subsection.3.2}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Mixed Evaluation Sample}{3}{subsection.3.3}\protected@file@percent }
 \newlabel{sec:mixed_sample}{{3.3}{3}{Mixed Evaluation Sample}{subsection.3.3}{}}
 \citation{lui2012langid}
@@ -89,14 +95,14 @@
 \newlabel{sec:results_fusion}{{7.3}{8}{Fusion Variants on Vietnamese}{subsection.7.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Decision-level variants for the focused Vietnamese backbone (\textsc  {sensitiveai-vi-custom}) on the ViHSD test split (6{,}680 comments). Every variant reads the same frozen scores; only the mixing and decision rule differ. For global $\alpha $, validation-tuned thresholds converged to argmax, so both share a single row. The last row is the primary VI system. \emph  {Per-class columns report F1 (\%)}; the best macro-F1 is in bold.}}{9}{table.3}\protected@file@percent }
 \newlabel{tab:fusion_variants}{{3}{9}{Decision-level variants for the focused Vietnamese backbone (\model {sensitiveai-vi-custom}) on the ViHSD test split (6{,}680 comments). Every variant reads the same frozen scores; only the mixing and decision rule differ. For global $\alpha $, validation-tuned thresholds converged to argmax, so both share a single row. The last row is the primary VI system. \emph {Per-class columns report F1 (\%)}; the best macro-F1 is in bold}{table.3}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces End-to-end production evaluation on full test splits: runtime backbone-only vs.\ full hybrid pipeline (live routing $+$ global $\alpha =0.70$, distinct from the single-language per-channel study in Tables~\ref {tab:backbones_full}, \ref {tab:fusion_variants}, and \ref {tab:hybrid-calibration}). Accuracy and Macro-F1 in \%.}}{9}{table.4}\protected@file@percent }
+\newlabel{tab:e2e_full_benchmark}{{4}{9}{End-to-end production evaluation on full test splits: runtime backbone-only vs.\ full hybrid pipeline (live routing $+$ global $\alpha =0.70$, distinct from the single-language per-channel study in Tables~\ref {tab:backbones_full}, \ref {tab:fusion_variants}, and \ref {tab:hybrid-calibration}). Accuracy and Macro-F1 in \%}{table.4}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {7.4}End-to-End Bilingual Evaluation}{9}{subsection.7.4}\protected@file@percent }
 \newlabel{sec:e2e}{{7.4}{9}{End-to-End Bilingual Evaluation}{subsection.7.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Latency and Throughput Profile}{9}{subsection.7.5}\protected@file@percent }
-\newlabel{sec:latency}{{7.5}{9}{Latency and Throughput Profile}{subsection.7.5}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces End-to-end evaluation on the full test splits: backbone-only inference versus the full hybrid pipeline (language detection $\to $ routing $\to $ backbone $\to $ fusion at $\alpha =0.70$). Per-language pipeline rows share one routing and fusion pass over the 9{,}158-sample mixed stream. Accuracy and Macro-F1 are reported in \%.}}{10}{table.4}\protected@file@percent }
-\newlabel{tab:e2e_full_benchmark}{{4}{10}{End-to-end evaluation on the full test splits: backbone-only inference versus the full hybrid pipeline (language detection $\to $ routing $\to $ backbone $\to $ fusion at $\alpha =0.70$). Per-language pipeline rows share one routing and fusion pass over the 9{,}158-sample mixed stream. Accuracy and Macro-F1 are reported in \%}{table.4}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Per-request latency breakdown (ms) and throughput over the 9{,}158-sample bilingual test stream (serialised execution). AI-stage percentiles are batch-amortised per comment; the total P95 conservatively sums stage P95s.}}{10}{table.5}\protected@file@percent }
 \newlabel{tab:latency}{{5}{10}{Per-request latency breakdown (ms) and throughput over the 9{,}158-sample bilingual test stream (serialised execution). AI-stage percentiles are batch-amortised per comment; the total P95 conservatively sums stage P95s}{table.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.5}Latency and Throughput Profile}{10}{subsection.7.5}\protected@file@percent }
+\newlabel{sec:latency}{{7.5}{10}{Latency and Throughput Profile}{subsection.7.5}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {8}Analysis}{10}{section.8}\protected@file@percent }
 \newlabel{sec:analysis}{{8}{10}{Analysis}{section.8}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Provenance of the 38 Changes (ViHSD)}{10}{subsection.8.1}\protected@file@percent }
@@ -113,8 +119,8 @@
 \newlabel{sec:calibration_blindspot}{{8.6}{11}{Posterior Calibration and Blind-Spot Coverage}{subsection.8.6}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces Calibration diagnostics (ECE, Brier, NLL, mean confidence, and Macro-F1 in \%) for AI-only vs.\ Hybrid fusion on the bilingual test sets (ViHSD $n{=}6{,}680$; Davidson EN $n{=}2{,}478$).}}{12}{table.6}\protected@file@percent }
 \newlabel{tab:hybrid-calibration}{{6}{12}{Calibration diagnostics (ECE, Brier, NLL, mean confidence, and Macro-F1 in \%) for AI-only vs.\ Hybrid fusion on the bilingual test sets (ViHSD $n{=}6{,}680$; Davidson EN $n{=}2{,}478$)}{table.6}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Disagreement patterns between AI-only and Rule Engine across the 6{,}680 ViHSD test samples, highlighting the 504 blind-spot comments missed by all six AI backbones.}}{12}{table.7}\protected@file@percent }
-\newlabel{tab:blind-spot-504}{{7}{12}{Disagreement patterns between AI-only and Rule Engine across the 6{,}680 ViHSD test samples, highlighting the 504 blind-spot comments missed by all six AI backbones}{table.7}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces Disagreement patterns between AI-only and Rule Engine across the 6{,}680 ViHSD test samples, highlighting the 504 blind-spot comments missed by all six Vietnamese mDeBERTa-v3 training variants.}}{12}{table.7}\protected@file@percent }
+\newlabel{tab:blind-spot-504}{{7}{12}{Disagreement patterns between AI-only and Rule Engine across the 6{,}680 ViHSD test samples, highlighting the 504 blind-spot comments missed by all six Vietnamese mDeBERTa-v3 training variants}{table.7}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {8.7}Cross-Lingual Domain Robustness (Wortschatz Corpus)}{12}{subsection.8.7}\protected@file@percent }
 \newlabel{sec:crosslingual_wortschatz}{{8.7}{12}{Cross-Lingual Domain Robustness (Wortschatz Corpus)}{subsection.8.7}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {9}Discussion}{12}{section.9}\protected@file@percent }
@@ -134,24 +140,27 @@
 \bibcite{bengio2009curriculum}{1}
 \bibcite{bontoriTdtu}{2}
 \bibcite{conneau2020xlmr}{3}
-\bibcite{danilevsky2020survey}{4}
 \@writefile{toc}{\contentsline {subsection}{\numberline {9.6}Ethical Considerations}{14}{subsection.9.6}\protected@file@percent }
 \newlabel{sec:ethics}{{9.6}{14}{Ethical Considerations}{subsection.9.6}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {10}Conclusion}{14}{section.10}\protected@file@percent }
 \newlabel{sec:conclusion}{{10}{14}{Conclusion}{section.10}{}}
 \@writefile{toc}{\contentsline {subsubsection}{Disclosure of Interests.}{14}{section*.6}\protected@file@percent }
+\bibcite{danilevsky2020survey}{4}
 \bibcite{davidson2017automated}{5}
-\bibcite{efron1993bootstrap}{6}
-\bibcite{gitari2015lexicon}{7}
-\bibcite{lui2012langid}{8}
-\bibcite{luu2021vihsd}{9}
-\bibcite{macavaney2019hate}{10}
-\bibcite{mathew2021hatexplain}{11}
-\bibcite{mcnemar1947note}{12}
-\bibcite{nguyen2020phobert}{13}
-\bibcite{nguyen2026vicm}{14}
-\bibcite{pires2019multilingual}{15}
-\bibcite{vidgen2020directions}{16}
-\bibcite{waseem2016hateful}{17}
-\bibcite{wiegand2018inducing}{18}
+\bibcite{devlin2019bert}{6}
+\bibcite{efron1993bootstrap}{7}
+\bibcite{gitari2015lexicon}{8}
+\bibcite{he2023debertav3}{9}
+\bibcite{liu2019roberta}{10}
+\bibcite{lui2012langid}{11}
+\bibcite{luu2021vihsd}{12}
+\bibcite{macavaney2019hate}{13}
+\bibcite{mathew2021hatexplain}{14}
+\bibcite{mcnemar1947note}{15}
+\bibcite{nguyen2020phobert}{16}
+\bibcite{nguyen2026vicm}{17}
+\bibcite{pires2019multilingual}{18}
+\bibcite{vidgen2020directions}{19}
+\bibcite{waseem2016hateful}{20}
+\bibcite{wiegand2018inducing}{21}
 \gdef \@abspage@last{15}

@@ -2,7 +2,7 @@
 \section{Data and Lexicons}
 \label{sec:data}
 
-\subsection{Vietnamese Corpus (ViHSD)}
+\subsection{Vietnamese Corpus}
 \label{sec:vihsd}
 
 We use UIT-ViHSD \cite{luu2021vihsd}, a corpus of Vietnamese social-media
@@ -28,7 +28,7 @@ i.e. 109 duplicated rows.  They are kept because removing them would change
 the frozen test set; one appears twice among the 15 regressions, which
 therefore cover 14 distinct texts.
 
-\subsection{English Corpus (Davidson et al.)}
+\subsection{English Corpus}
 \label{sec:davidson}
 
 For English we use the Hate Speech and Offensive Language dataset
@@ -36,8 +36,8 @@ For English we use the Hate Speech and Offensive Language dataset
 The original labels map 0 $\to$ \hate{}, 1 $\to$ \off{}, 2 $\to$ \clean{}.
 We use the fixed stratified split produced by our reproducible pipeline: train 19{,}816 (1{,}144 \hate{}, 15{,}342 \off{},
 3{,}330 \clean{}), validation 2{,}477, test 2{,}478.  The English test split
-is also imbalanced but with a different profile (77.8\% \off{}, 5.8\% \hate{},
-16.4\% \clean{}).
+is also imbalanced but with a different profile (77.4\% \off{}, 5.8\% \hate{},
+16.8\% \clean{}).
 
 \subsection{Mixed Evaluation Sample}
 \label{sec:mixed_sample}
@@ -53,9 +53,9 @@ Davidson (Table~\ref{tab:mixed_composition}), preserving per-language class prio
 
 The Vietnamese rule engine is driven by a hate-speech lexicon of \textbf{668
 entries}, mined and labelled from the \emph{training} portions of three
-corpora: ViHSD; R-ViHSD (a cleaned release adding TDTU YouTube and voz-forum
-comments) \cite{bontoriTdtu}; and the code-mixed ViCM corpus
-\cite{nguyen2026vicm}.  The three training splits yield 1{,}062 candidate
+corpora: ViHSD \cite{luu2021vihsd}; R-ViHSD (a cleaned release adding TDTU YouTube and voz-forum
+comments) \cite{bontoriTdtu}; and the Vietnamese code-mixed (ViCM) corpus
+introduced in \cite{nguyen2026vicm}.  The three training splits yield 1{,}062 candidate
 terms, of which 257, 665 and 140 are first attested in ViHSD, ViCM and
 R-ViHSD; labelling reduces them to the 668 kept entries.  No comment from any
 evaluation split contributes to the dictionary, and each entry records which

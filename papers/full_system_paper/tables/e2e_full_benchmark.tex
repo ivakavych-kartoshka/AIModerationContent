@@ -1,7 +1,7 @@
 % Unified comprehensive benchmark table
 \begin{table}[t]
 \centering
-\caption{End-to-end evaluation on the full test splits: backbone-only inference versus the full hybrid pipeline (language detection $\to$ routing $\to$ backbone $\to$ fusion at $\alpha=0.70$). Per-language pipeline rows share one routing and fusion pass over the 9{,}158-sample mixed stream. Accuracy and Macro-F1 are reported in \%.}
+\caption{End-to-end production evaluation on full test splits: runtime backbone-only vs.\ full hybrid pipeline (live routing $+$ global $\alpha=0.70$, distinct from the single-language per-channel study in Tables~\ref{tab:backbones_full}, \ref{tab:fusion_variants}, and \ref{tab:hybrid-calibration}). Accuracy and Macro-F1 in \%.}
 \label{tab:e2e_full_benchmark}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccc}

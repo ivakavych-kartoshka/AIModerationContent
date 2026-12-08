@@ -34,6 +34,13 @@ Davidson, T., Warmsley, D., Macy, M., Weber, I.: Automated hate speech
   International AAAI Conference on Web and Social Media (ICWSM). vol.~11, pp.
   512--515 (2017). \doi{10.1609/icwsm.v11i1.14955}
 
+\bibitem{devlin2019bert}
+Devlin, J., Chang, M.W., Lee, K., Toutanova, K.: {BERT}: Pre-training of deep
+  bidirectional transformers for language understanding. In: Proceedings of the
+  2019 Conference of the North American Chapter of the Association for
+  Computational Linguistics: Human Language Technologies (NAACL-HLT). pp.
+  4171--4186 (2019). \doi{10.18653/v1/N19-1423}
+
 \bibitem{efron1993bootstrap}
 Efron, B., Tibshirani, R.J.: An Introduction to the Bootstrap. Chapman \&
   Hall/CRC (1993). \doi{10.1007/978-1-4899-4541-9}
@@ -43,6 +50,18 @@ Gitari, N.D., Zuping, Z., Damien, H., Long, J.: A lexicon-based approach for
   hate speech detection. International Journal of Multimedia and Ubiquitous
   Engineering  \textbf{10}(4),  215--230 (2015).
   \doi{10.14257/ijmue.2015.10.4.21}
+
+\bibitem{he2023debertav3}
+He, P., Gao, J., Chen, W.: {DeBERTaV3}: Improving {DeBERTa} using
+  {ELECTRA}-style pre-training with gradient-disentangled embedding sharing.
+  In: International Conference on Learning Representations (ICLR) (2023).
+  \doi{10.48550/arXiv.2111.09543}
+
+\bibitem{liu2019roberta}
+Liu, Y., Ott, M., Goyal, N., Du, J., Joshi, M., Chen, D., Levy, O., Lewis, M.,
+  Zettlemoyer, L., Stoyanov, V.: {RoBERTa}: A robustly optimized {BERT}
+  pretraining approach. arXiv preprint arXiv:1907.11692  (2019).
+  \doi{10.48550/arXiv.1907.11692}
 
 \bibitem{lui2012langid}
 Lui, M., Baldwin, T.: \texttt{langid.py}: An off-the-shelf language

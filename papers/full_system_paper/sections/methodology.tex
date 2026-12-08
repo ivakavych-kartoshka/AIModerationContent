@@ -7,8 +7,8 @@
 
 All backbones use \texttt{microsoft/mdeberta-v3-base}, the same tokenizer,
 data splits and evaluation code; they differ only in the classification head
-and optimisation recipe.  Table~\ref{tab:backbones_full} summarises the four
-Vietnamese and three English configurations evaluated.
+and optimisation recipe.  Table~\ref{tab:backbones_full} summarises the three
+Vietnamese and five English configurations evaluated.
 
 \input{tables/backbones_full}
 
@@ -27,7 +27,7 @@ parameters (match factors, negation factor, quote factor, context-required
 factor, aggregation cap), with the three decision thresholds re-optimised on
 validation macro-F1 over a 101-point grid at every candidate; the search never
 touches the lexicon.  The final frozen thresholds for VI are
-$\tau_H=0.50, \tau_O=0.50, \tau_C=0.50$ (argmax equivalent); for EN
+$\tau_H=0.81, \tau_O=0.00, \tau_C=0.64$ (lifting standalone VI macro-F1 from 47.14\% argmax to 52.58\%); for EN
 $\tau_H=0.82, \tau_O=0.39, \tau_C=0.59$ (Sect.~\ref{sec:results_rule}).
 
 \subsection{Fusion Variants}
@@ -37,7 +37,7 @@ Fusion follows the same discipline: thresholds by coordinate descent over the
 same grid for three rounds, per-channel weights by coordinate ascent from the
 AI-only corner, and a multinomial logistic meta-classifier fitted on the six
 validation features.  All selected values are frozen before the test pass.  We
-evaluate six decision variants on each backbone:
+evaluate six decision variants on each backbone (Table~\ref{tab:fusion_variants} reports the distinct test outcomes, as AI-only thresholds and global-$\alpha$ thresholds both converged to argmax on validation):
 (1)~\textbf{AI-only (argmax)}: $\alpha=1$, no rule scores;
 (2)~\textbf{AI-only (thresholds)}: per-class thresholds on AI probabilities;
 (3)~\textbf{Global $\alpha$ fusion}: single weight $\alpha \in [0,1]$ step 0.01;

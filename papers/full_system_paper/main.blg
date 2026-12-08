@@ -5,44 +5,44 @@ Reallocating 'name_of_file' (item size: 1) to 9 items.
 The style file: splncs04.bst
 Reallocating 'name_of_file' (item size: 1) to 11 items.
 Database file #1: references.bib
-You've used 18 entries,
+You've used 21 entries,
             2850 wiz_defined-function locations,
-            724 strings with 9123 characters,
-and the built_in function-call counts, 12229 in all, are:
-= -- 1077
-> -- 366
-< -- 24
-+ -- 155
-- -- 132
-* -- 768
-:= -- 1525
-add.period$ -- 46
-call.type$ -- 18
-change.case$ -- 141
+            741 strings with 10035 characters,
+and the built_in function-call counts, 14151 in all, are:
+= -- 1228
+> -- 457
+< -- 25
++ -- 192
+- -- 166
+* -- 896
+:= -- 1788
+add.period$ -- 53
+call.type$ -- 21
+change.case$ -- 171
 chr.to.int$ -- 0
-cite$ -- 18
-duplicate$ -- 1034
-empty$ -- 1058
-format.name$ -- 148
-if$ -- 2726
+cite$ -- 21
+duplicate$ -- 1193
+empty$ -- 1213
+format.name$ -- 185
+if$ -- 3131
 int.to.chr$ -- 0
-int.to.str$ -- 18
-missing$ -- 200
-newline$ -- 60
-num.names$ -- 36
-pop$ -- 383
+int.to.str$ -- 21
+missing$ -- 236
+newline$ -- 69
+num.names$ -- 42
+pop$ -- 460
 preamble$ -- 1
-purify$ -- 102
+purify$ -- 125
 quote$ -- 0
-skip$ -- 387
+skip$ -- 430
 stack$ -- 0
-substring$ -- 769
-swap$ -- 603
-text.length$ -- 24
+substring$ -- 848
+swap$ -- 683
+text.length$ -- 25
 text.prefix$ -- 0
 top$ -- 0
-type$ -- 70
+type$ -- 82
 warning$ -- 0
-while$ -- 99
-width$ -- 20
-write$ -- 221
+while$ -- 111
+width$ -- 23
+write$ -- 255
