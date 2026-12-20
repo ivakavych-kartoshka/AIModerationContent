@@ -8,6 +8,10 @@
 !src/**
 !configs/
 !configs/**
+!data/
+!data/processed/
+!data/processed/lexicon/
+!data/processed/lexicon/**
 !outputs/
 !outputs/reports/
 !outputs/reports/sensitiveai-vi-custom/

@@ -28,6 +28,7 @@ RUN pip install -r requirements-docker.txt
 COPY main.py ./main.py
 COPY src ./src
 COPY configs ./configs
+COPY data/processed/lexicon ./data/processed/lexicon
 COPY outputs/reports/sensitiveai-vi-custom/run_pointer.txt ./outputs/reports/sensitiveai-vi-custom/run_pointer.txt
 COPY outputs/reports/sensitiveai-vi-custom/run_009/best_model ./outputs/reports/sensitiveai-vi-custom/run_009/best_model
 COPY outputs/reports/sensitiveai-en-stage2/run_001/best_model ./outputs/reports/sensitiveai-en-stage2/run_001/best_model
