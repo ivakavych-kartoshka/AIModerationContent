@@ -1,0 +1,25 @@
+# Exclude everything by default so training checkpoints (~30GB) and papers are not sent to Docker daemon
+*
+
+# Allow ONLY runtime code, configs, requirements, and the 2 active production checkpoints
+!main.py
+!requirements-docker.txt
+!src/
+!src/**
+!configs/
+!configs/**
+!outputs/
+!outputs/reports/
+!outputs/reports/sensitiveai-vi-custom/
+!outputs/reports/sensitiveai-vi-custom/run_pointer.txt
+!outputs/reports/sensitiveai-vi-custom/run_009/
+!outputs/reports/sensitiveai-vi-custom/run_009/best_model/
+!outputs/reports/sensitiveai-vi-custom/run_009/best_model/**
+!outputs/reports/sensitiveai-en-stage2/
+!outputs/reports/sensitiveai-en-stage2/run_001/
+!outputs/reports/sensitiveai-en-stage2/run_001/best_model/
+!outputs/reports/sensitiveai-en-stage2/run_001/best_model/**
+
+# Strip Python caches inside allowed directories
+**/__pycache__/
+**/*.py[cod]
