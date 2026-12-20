@@ -13,25 +13,30 @@ from pptx.util import Inches, Pt
 # Paths
 BASE_DIR = Path(r"d:\Year4\FA26\Capstone_Project\AIModerationContent\papers\ICEIR2026")
 FIG_DIR = BASE_DIR / "submission" / "figures"
+LOGO_PATH = BASE_DIR / "images" / "school_logo.png"
 OUT_PATH = BASE_DIR / "ICEIR2026_SensitiveAI_Presentation.pptx"
 
-# Modern Academic Palette (Deep Navy + Teal + Coral + Soft Slate)
-NAVY = RGBColor(0x0F, 0x22, 0x40)
-NAVY_MID = RGBColor(0x1B, 0x36, 0x5D)
-DARK_TEXT = RGBColor(0x1E, 0x29, 0x3B)
-TEAL = RGBColor(0x0B, 0x7A, 0x8A)
-TEAL_LIGHT = RGBColor(0xE8, 0xF5, 0xF7)
-MINT = RGBColor(0x7F, 0xDB, 0xDA)
-CORAL = RGBColor(0xD6, 0x45, 0x3A)
-CORAL_LIGHT = RGBColor(0xFD, 0xEE, 0xEC)
-AMBER = RGBColor(0xC8, 0x6D, 0x05)
-AMBER_LIGHT = RGBColor(0xFE, 0xF5, 0xE7)
-BG = RGBColor(0xF5, 0xF7, 0xFA)
+# Bright High-Contrast Academic Light Palette (Projector-Friendly)
+NAVY = RGBColor(0x0F, 0x29, 0x4A)         # Deep crisp navy for headings
+TABLE_HDR = RGBColor(0x02, 0x77, 0xBD)    # Bright vibrant ocean blue for table headers
+DARK_TEXT = RGBColor(0x0F, 0x17, 0x2A)    # Crisp near-black body text
+TEAL = RGBColor(0x02, 0x84, 0xC7)         # Bright azure/teal accent
+TEAL_DARK = RGBColor(0x03, 0x69, 0xA1)
+TEAL_LIGHT = RGBColor(0xED, 0xF7, 0xFD)   # Very light sky tint
+HEADER_BG = RGBColor(0xEB, 0xF5, 0xFB)    # Bright airy ice-blue header
+PILL_BG = RGBColor(0xD6, 0xEC, 0xFA)      # Soft sky pill background
+MINT = RGBColor(0x0D, 0x94, 0x88)         # Vibrant fresh teal accent
+CORAL = RGBColor(0xDC, 0x3E, 0x35)        # Bright coral red
+CORAL_LIGHT = RGBColor(0xFF, 0xF1, 0xF0)  # Soft rose tint
+AMBER = RGBColor(0xD9, 0x77, 0x06)        # Bright amber
+AMBER_LIGHT = RGBColor(0xFF, 0xF9, 0xEB)
+BG = RGBColor(0xFF, 0xFF, 0xFF)           # Pure bright white slide canvas
 WHITE = RGBColor(0xFF, 0xFF, 0xFF)
-BORDER = RGBColor(0xD5, 0xDE, 0xE8)
-MUTED = RGBColor(0x64, 0x74, 0x8B)
-ROW_ALT = RGBColor(0xF1, 0xF5, 0xF9)
-ROW_HL = RGBColor(0xE1, 0xF3, 0xF8)
+CARD_SOFT = RGBColor(0xF8, 0xFB, 0xFE)
+BORDER = RGBColor(0xCB, 0xD5, 0xE1)
+MUTED = RGBColor(0x47, 0x55, 0x69)
+ROW_ALT = RGBColor(0xF4, 0xF9, 0xFD)
+ROW_HL = RGBColor(0xDD, 0xF0, 0xFC)
 
 FONT = "Segoe UI"
 
@@ -47,53 +52,72 @@ def set_bg(slide, color):
     fill.fore_color.rgb = color
 
 
+def add_logo_badge(slide, left, top, width, height):
+    """Place the FPT University logo inside a crisp rounded white badge."""
+    if not LOGO_PATH.exists():
+        return
+    badge = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE, Inches(left), Inches(top), Inches(width), Inches(height)
+    )
+    badge.adjustments[0] = 0.14
+    badge.fill.solid()
+    badge.fill.fore_color.rgb = WHITE
+    badge.line.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+    badge.line.width = Pt(1.0)
+    pad_x, pad_y = 0.10, 0.07
+    add_picture_fitted(slide, LOGO_PATH, left + pad_x, top + pad_y, width - 2 * pad_x, height - 2 * pad_y, frame=False)
+
+
 def add_header(slide, title, subtitle="", slide_num=None, tag="ICEIR 2026"):
-    # Top bar
+    # Bright ice-blue top header bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(1.08))
     bar.fill.solid()
-    bar.fill.fore_color.rgb = NAVY
+    bar.fill.fore_color.rgb = HEADER_BG
     bar.line.fill.background()
 
-    # Thin teal accent line
+    # Vibrant ocean-blue bottom accent line
     line = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(1.08), Inches(13.333), Inches(0.06))
     line.fill.solid()
     line.fill.fore_color.rgb = TEAL
     line.line.fill.background()
 
-    # Title + subtitle
-    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.10), Inches(10.8), Inches(0.92))
+    # Title + subtitle in crisp dark navy/slate
+    tb = slide.shapes.add_textbox(Inches(0.55), Inches(0.10), Inches(9.35), Inches(0.92))
     tf = tb.text_frame
     tf.word_wrap = True
     tf.margin_left = tf.margin_top = tf.margin_right = tf.margin_bottom = 0
     p = tf.paragraphs[0]
     p.text = title
     p.font.name = FONT
-    p.font.size = Pt(27)
+    p.font.size = Pt(26)
     p.font.bold = True
-    p.font.color.rgb = WHITE
+    p.font.color.rgb = NAVY
 
     if subtitle:
         p2 = tf.add_paragraph()
         p2.text = subtitle
         p2.font.name = FONT
         p2.font.size = Pt(13.5)
-        p2.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
+        p2.font.color.rgb = MUTED
         p2.space_before = Pt(2)
 
-    # Tag pill
-    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(11.35), Inches(0.30), Inches(1.50), Inches(0.44))
+    # Bright tag pill (left of logo)
+    pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(9.95), Inches(0.32), Inches(1.30), Inches(0.42))
     pill.adjustments[0] = 0.35
     pill.fill.solid()
-    pill.fill.fore_color.rgb = NAVY_MID
+    pill.fill.fore_color.rgb = PILL_BG
     pill.line.color.rgb = TEAL
     pill.line.width = Pt(1.2)
     pp = pill.text_frame.paragraphs[0]
     pp.text = tag
     pp.alignment = PP_ALIGN.CENTER
     pp.font.name = FONT
-    pp.font.size = Pt(12)
+    pp.font.size = Pt(11)
     pp.font.bold = True
-    pp.font.color.rgb = MINT
+    pp.font.color.rgb = TEAL_DARK
+
+    # FPT University logo badge on top-right
+    add_logo_badge(slide, 11.40, 0.16, 1.55, 0.76)
 
     # Clean footer at very bottom
     ft = slide.shapes.add_textbox(Inches(0.55), Inches(7.12), Inches(10.5), Inches(0.28))
@@ -254,7 +278,7 @@ def style_table(table, col_widths, headers, rows, highlight_rows=None, font_size
     for c, h in enumerate(headers):
         cell = table.cell(0, c)
         cell.fill.solid()
-        cell.fill.fore_color.rgb = NAVY
+        cell.fill.fore_color.rgb = TABLE_HDR
         cell.vertical_anchor = MSO_ANCHOR.MIDDLE
         cell.margin_left = Inches(0.10)
         cell.margin_right = Inches(0.10)
@@ -293,23 +317,28 @@ def add_notes(slide, text):
 
 
 # =============================================================================
-# SLIDE 1: TITLE SLIDE (0:30)
+# SLIDE 1: TITLE SLIDE (BRIGHT LIGHT THEME)
 # =============================================================================
 s1 = prs.slides.add_slide(BLANK)
-set_bg(s1, NAVY)
+set_bg(s1, WHITE)
 
-# Left vertical accent + subtle right geometric block
-deco1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.32), Inches(7.5))
+# Soft ice-blue header band + crisp azure accent stripes
+top_band = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(2.25))
+top_band.fill.solid()
+top_band.fill.fore_color.rgb = HEADER_BG
+top_band.line.fill.background()
+
+deco1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.28), Inches(7.5))
 deco1.fill.solid()
 deco1.fill.fore_color.rgb = TEAL
 deco1.line.fill.background()
 
-deco2 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(12.85), Inches(0), Inches(0.483), Inches(7.5))
-deco2.fill.solid()
-deco2.fill.fore_color.rgb = NAVY_MID
-deco2.line.fill.background()
+deco_bot = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.28), Inches(7.32), Inches(13.053), Inches(0.18))
+deco_bot.fill.solid()
+deco_bot.fill.fore_color.rgb = MINT
+deco_bot.line.fill.background()
 
-badge = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.95), Inches(0.95), Inches(4.5), Inches(0.54))
+badge = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.95), Inches(0.82), Inches(4.5), Inches(0.54))
 badge.adjustments[0] = 0.25
 badge.fill.solid()
 badge.fill.fore_color.rgb = TEAL
@@ -322,23 +351,26 @@ bp.font.size = Pt(16)
 bp.font.bold = True
 bp.font.color.rgb = WHITE
 
-tb = s1.shapes.add_textbox(Inches(0.95), Inches(1.85), Inches(11.3), Inches(2.3))
+# FPT University logo badge on top-right of Title Slide
+add_logo_badge(s1, 9.75, 0.56, 2.75, 1.12)
+
+tb = s1.shapes.add_textbox(Inches(0.95), Inches(2.45), Inches(11.3), Inches(2.25))
 tf = tb.text_frame
 tf.word_wrap = True
 p = tf.paragraphs[0]
 p.text = "SensitiveAI: An Ablation Study of Optimization Recipes for Vietnamese Hate Speech Detection"
 p.font.name = FONT
-p.font.size = Pt(40)
+p.font.size = Pt(38)
 p.font.bold = True
-p.font.color.rgb = WHITE
+p.font.color.rgb = NAVY
 
 # Thin divider
-div = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.95), Inches(4.25), Inches(3.2), Inches(0.06))
+div = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.95), Inches(4.78), Inches(3.2), Inches(0.06))
 div.fill.solid()
-div.fill.fore_color.rgb = MINT
+div.fill.fore_color.rgb = TEAL
 div.line.fill.background()
 
-tb2 = s1.shapes.add_textbox(Inches(0.95), Inches(4.55), Inches(11.0), Inches(1.8))
+tb2 = s1.shapes.add_textbox(Inches(0.95), Inches(5.05), Inches(11.0), Inches(1.8))
 tf2 = tb2.text_frame
 tf2.word_wrap = True
 p1 = tf2.paragraphs[0]
@@ -346,21 +378,21 @@ p1.text = "Pham Kha Vy¹,   Cao Hong Nga¹*"
 p1.font.name = FONT
 p1.font.size = Pt(24)
 p1.font.bold = True
-p1.font.color.rgb = MINT
+p1.font.color.rgb = TEAL_DARK
 
 p2 = tf2.add_paragraph()
 p2.text = "¹ FPT University, Can Tho Campus, Vietnam   |   * Corresponding Author"
 p2.font.name = FONT
 p2.font.size = Pt(17)
-p2.font.color.rgb = RGBColor(0xE2, 0xE8, 0xF0)
+p2.font.color.rgb = DARK_TEXT
 p2.space_before = Pt(8)
 
 p3 = tf2.add_paragraph()
-p3.text = "Presentation: 10 minutes   •   Q&A: 10 minutes"
+p3.text = "ICEIR 2026 Conference Presentation  •  Q&A Session"
 p3.font.name = FONT
 p3.font.size = Pt(14)
-p3.font.color.rgb = RGBColor(0x94, 0xA3, 0xB8)
-p3.space_before = Pt(18)
+p3.font.color.rgb = MUTED
+p3.space_before = Pt(14)
 
 add_notes(s1, """[Time: 0:00 - 0:30]
 Good morning/afternoon everyone. My name is Pham Kha Vy from FPT University, Can Tho, Vietnam.
@@ -715,63 +747,59 @@ Four practical guidelines stand out: (1) there is no silver-bullet optimizer —
 
 
 # =============================================================================
-# SLIDE 10: CONCLUSION & THANK YOU (0:55)
+# SLIDE 10: CONCLUSION & THANK YOU (BRIGHT LIGHT THEME)
 # =============================================================================
 s10 = prs.slides.add_slide(BLANK)
-set_bg(s10, NAVY)
-
-deco10 = s10.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.32), Inches(7.5))
-deco10.fill.solid()
-deco10.fill.fore_color.rgb = TEAL
-deco10.line.fill.background()
-
-tb10 = s10.shapes.add_textbox(Inches(0.85), Inches(0.65), Inches(11.6), Inches(0.75))
-p10 = tb10.text_frame.paragraphs[0]
-p10.text = "Conclusion & Future Work"
-p10.font.name = FONT
-p10.font.size = Pt(34)
-p10.font.bold = True
-p10.font.color.rgb = WHITE
+set_bg(s10, WHITE)
+add_header(s10, "Conclusion & Future Work", "Key takeaways and open-source artifacts for Vietnamese HSD", 10)
 
 add_card(
-    s10, 0.85, 1.65, 5.65, 3.65,
+    s10, 0.55, 1.42, 5.95, 3.65,
     title="Summary of Contributions",
     bullets=[
         "Strictly controlled, SHA-256-verified 6-recipe ablation on UIT-ViHSD with mDeBERTa-v3-base.",
         "Honest multi-seed & bootstrap analysis exposing the imbalanced accuracy trap.",
         "Full open-source reproducibility: code, configs, split hashes, and frozen predictions."
     ],
-    accent=TEAL, bg=WHITE, title_size=18.5, body_size=15.5,
+    accent=TEAL, bg=TEAL_LIGHT, title_size=18.5, body_size=15.5,
 )
 
 add_card(
-    s10, 6.83, 1.65, 5.65, 3.65,
+    s10, 6.83, 1.42, 5.95, 3.65,
     title="Future Directions",
     bullets=[
         "Controlled cross-backbone benchmark (PhoBERT, ViSoBERT, XLM-R) on the exact same split.",
         "Data-centric enrichment: span supervision (ViHOS), targeted OFFENSIVE data, and rule hybrids.",
         "Controlled latency & throughput benchmarking for real-time moderation."
     ],
-    accent=AMBER, bg=WHITE, title_size=18.5, body_size=15.5,
+    accent=AMBER, bg=AMBER_LIGHT, title_size=18.5, body_size=15.5,
 )
 
-thanks = s10.shapes.add_textbox(Inches(0.85), Inches(5.65), Inches(11.63), Inches(1.25))
+# Bright sky banner for Thank You + Q&A
+banner = s10.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.55), Inches(5.32), Inches(12.23), Inches(1.45))
+banner.adjustments[0] = 0.08
+banner.fill.solid()
+banner.fill.fore_color.rgb = HEADER_BG
+banner.line.color.rgb = TEAL
+banner.line.width = Pt(1.5)
+
+thanks = s10.shapes.add_textbox(Inches(0.75), Inches(5.46), Inches(11.83), Inches(1.20))
 ttf = thanks.text_frame
 ttf.word_wrap = True
 tp1 = ttf.paragraphs[0]
-tp1.text = "Thank You!   —   Questions & Answers (10 minutes)"
+tp1.text = "Thank You!   —   Questions & Answers"
 tp1.alignment = PP_ALIGN.CENTER
 tp1.font.name = FONT
-tp1.font.size = Pt(26)
+tp1.font.size = Pt(28)
 tp1.font.bold = True
-tp1.font.color.rgb = MINT
+tp1.font.color.rgb = NAVY
 
 tp2 = ttf.add_paragraph()
 tp2.text = "github.com/ivakavych-kartoshka/AIModerationContent   |   phamkhavycm2004@gmail.com"
 tp2.alignment = PP_ALIGN.CENTER
 tp2.font.name = FONT
-tp2.font.size = Pt(14.5)
-tp2.font.color.rgb = RGBColor(0xCB, 0xD5, 0xE1)
+tp2.font.size = Pt(15)
+tp2.font.color.rgb = TEAL_DARK
 tp2.space_before = Pt(8)
 
 add_notes(s10, """[Time: 9:05 - 10:00]
@@ -852,5 +880,10 @@ add_card(
 add_notes(s12, """[Backup Slide for Q&A]
 Quick reference answers for the 4 most common Q&A questions.""")
 
-prs.save(str(OUT_PATH))
-print(f"Saved polished presentation to {OUT_PATH} ({len(prs.slides)} slides)")
+try:
+    prs.save(str(OUT_PATH))
+    print(f"Saved polished presentation with logo to {OUT_PATH} ({len(prs.slides)} slides)")
+except PermissionError:
+    alt_out = BASE_DIR / "ICEIR2026_SensitiveAI_Presentation_FINAL.pptx"
+    prs.save(str(alt_out))
+    print(f"Main PPTX locked; saved polished presentation with logo to {alt_out} ({len(prs.slides)} slides)")

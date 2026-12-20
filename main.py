@@ -1,14 +1,42 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from typing import List, Optional, Any
 import logging
+import os
+import threading
 import unicodedata
 from pathlib import Path
 
-app = FastAPI(title="SensitiveAI Moderation Service", version="1.1.0")
-
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("sensitiveai-api")
+
+
+def _warmup_moderation_models() -> None:
+    """Run one tiny inference at startup so PyTorch CPU kernels & tokenizers stay hot."""
+    if not HYBRID_AVAILABLE or _fusion is None:
+        return
+    try:
+        _fusion.analyze("xin chào frevia warmup")
+        _fusion.analyze("hello frevia warmup")
+        logger.info("Moderation AI warmup completed.")
+    except Exception as exc:
+        logger.warning("Moderation AI warmup skipped: %s", exc)
+
+
+@asynccontextmanager
+async def _lifespan(_app: FastAPI):
+    threading.Thread(
+        target=_warmup_moderation_models, name="moderation-warmup", daemon=True
+    ).start()
+    yield
+
+
+app = FastAPI(
+    title="SensitiveAI Moderation Service",
+    version="1.1.0",
+    lifespan=_lifespan,
+)
 
 # ---------------------------------------------------------------------------
 # Hybrid moderation: Rule Engine + Language Detection + AI Classifiers
@@ -260,4 +288,11 @@ def moderate_batch(request: BatchModerationRequest):
 if __name__ == "__main__":
     import uvicorn
 
-    uvicorn.run("main:app", host="0.0.0.0", port=8001, reload=True)
+    port = int(os.environ.get("PORT", "8000"))
+    uvicorn.run(
+        "main:app",
+        host="0.0.0.0",
+        port=port,
+        reload=False,
+        timeout_keep_alive=75,
+    )

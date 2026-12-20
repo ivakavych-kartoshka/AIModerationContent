@@ -1,9 +1,9 @@
-"""Inject full 10-minute EN+VI script into ICEIR2026_SensitiveAI_Presentation.pptx Speaker Notes
-and generate a formatted Word document (ICEIR2026_Presentation_Script_EN_VI.docx).
+"""Generate a rich 15-minute English script (with spoken numbers + inline phonetics)
+and bilingual Word document (ICEIR2026_Presentation_Script_EN_VI.docx).
 """
 
+import re
 from pathlib import Path
-from pptx import Presentation
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -11,241 +11,202 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 
 BASE_DIR = Path(r"d:\Year4\FA26\Capstone_Project\AIModerationContent\papers\ICEIR2026")
-PPTX_PATH = BASE_DIR / "ICEIR2026_SensitiveAI_Presentation.pptx"
 DOCX_PATH = BASE_DIR / "ICEIR2026_Presentation_Script_EN_VI.docx"
+
+PRONUNCIATION_GUIDE = [
+    ("mDeBERTa-v3-base", "em-de-BER-ta vee-three base"),
+    ("UIT-ViHSD", "you-eye-tee vee-aitch-ess-dee"),
+    ("Ablation study", "ab-LAY-shun STUH-dee"),
+    ("SHA-256", "shah two-fifty-six"),
+    ("Macro-F1", "MAK-roh eff-one"),
+    ("McNemar test", "mik-NEE-mar test"),
+    ("Holm–Bonferroni", "holm bon-fer-OH-nee"),
+    ("Discriminative LR (DLR)", "dis-KRIM-in-uh-tiv learning rate"),
+    ("2e-5 / 5e-4", "two times ten to the minus five / five times ten to the minus four"),
+    ("± (plus/minus)", "plus or minus"),
+    ("p < 0.001", "p less than zero point zero zero one"),
+    ("ROC-AUC", "ar-oh-see ay-you-see"),
+]
 
 SLIDE_SCRIPTS = [
     {
         "num": 1,
         "title": "Title Slide",
-        "time": "0:00 – 0:30 (30s)",
+        "time": "0:00 – 0:45 (45s)",
         "en": (
-            "Good morning/afternoon everyone, and thank you for attending this session. "
+            "Good morning everyone, and thank you very much for attending this session. "
             "My name is Pham Kha Vy, and I am from FPT University, Can Tho Campus, Vietnam. "
             "Today, I am pleased to present our work entitled 'SensitiveAI: An Ablation Study of Optimization Recipes "
-            "for Vietnamese Hate Speech Detection,' co-authored with Dr. Cao Hong Nga. "
-            "In the next ten minutes, I will walk through our motivation, our strictly controlled experimental protocol, "
-            "our multi-seed findings, and practical guidelines for Vietnamese content moderation."
-        ),
-        "vi": (
-            "Xin chào quý thầy cô và các anh chị, cảm ơn mọi người đã tham dự phiên báo cáo này. "
-            "Tôi là Phạm Khả Vy, đến từ Trường Đại học FPT phân hiệu Cần Thơ, Việt Nam. "
-            "Hôm nay tôi rất vui được trình bày nghiên cứu có tiêu đề 'SensitiveAI: Nghiên cứu Ablation các công thức tối ưu hóa "
-            "cho bài toán phát hiện phát ngôn thù ghét tiếng Việt', đồng tác giả với TS. Cao Hồng Nga. "
-            "Trong 10 phút tới, tôi sẽ trình bày động lực nghiên cứu, quy trình thực nghiệm kiểm soát chặt chẽ, "
-            "kết quả đa seed và các khuyến nghị thực tiễn cho kiểm duyệt nội dung tiếng Việt."
+            "for Vietnamese Hate Speech Detection,' co-authored with Dr. Cao Hong Nga.\n\n"
+            "In the next 15 (fifteen) minutes, I will walk through 4 (four) main parts: first, our motivation and research question; "
+            "second, our strictly controlled protocol and the 6 (six) optimization recipes; third, our multi-seed results, "
+            "error analysis, and the imbalanced-classification trap; and finally, practical guidelines for Vietnamese content moderation."
         ),
     },
     {
         "num": 2,
         "title": "Motivation & Research Question",
-        "time": "0:30 – 1:30 (1m 00s)",
+        "time": "0:45 – 2:10 (1m 25s)",
         "en": (
-            "Let us start with why this study matters. Vietnamese social media platforms face a growing volume of toxic "
-            "and hateful comments, yet automated moderation remains difficult for two main reasons. "
-            "First, real-world data is severely imbalanced: in the standard UIT-ViHSD benchmark, over 83% of comments "
-            "are CLEAN, 10.3% are HATE, and only 6.6% are OFFENSIVE. Second, user text is noisy, filled with teencode, "
-            "omitted diacritics, and context-dependent insults.\n\n"
-            "Today, fine-tuned multilingual transformers such as mDeBERTa-v3 are the standard approach. However, in many "
-            "published papers, reported gains bundle several design choices together—custom heads, learning-rate schedules, "
-            "loss functions, and curricula—into a single number. Without a shared split and backbone, we cannot tell which "
-            "decision truly helps. Therefore, our research question is straightforward: if we strictly freeze the split, "
-            "backbone, tokenizer, and random seeds, how much do complex optimization recipes actually improve over a clean baseline?"
-        ),
-        "vi": (
-            "Hãy bắt đầu với lý do vì sao nghiên cứu này quan trọng. Các nền tảng mạng xã hội tại Việt Nam đang đối mặt với "
-            "lượng bình luận độc hại ngày càng lớn, nhưng kiểm duyệt tự động vẫn khó vì hai lý do chính. "
-            "Thứ nhất, dữ liệu thực tế mất cân bằng rất mạnh: trong bộ chuẩn UIT-ViHSD, hơn 83% là CLEAN, 10,3% là HATE và chỉ 6,6% là OFFENSIVE. "
-            "Thứ hai, ngôn ngữ người dùng rất nhiễu: nhiều teencode, bỏ dấu và lời công kích phụ thuộc ngữ cảnh.\n\n"
-            "Hiện nay, các mô hình transformer đa ngôn ngữ như mDeBERTa-v3 là lựa chọn phổ biến. Tuy nhiên, nhiều công trình "
-            "thường gộp chung nhiều thay đổi—từ head tùy chỉnh, lịch học, hàm mất mát đến curriculum—vào một con số kết quả duy nhất. "
-            "Nếu không cố định tập chia và backbone, ta không biết yếu tố nào thực sự có ích. Vì vậy, câu hỏi nghiên cứu của chúng tôi rất rõ ràng: "
-            "khi giữ cố định hoàn toàn tập chia, backbone, tokenizer và các random seed, liệu các công thức tối ưu phức tạp có thực sự vượt trội hơn một baseline sạch hay không?"
+            "Let us start with why this study is needed. On Vietnamese social media platforms, offensive and hateful comments "
+            "appear at massive scale, yet automated moderation remains hard for 2 (two) main reasons. "
+            "First, real-world moderation data is severely imbalanced: in UIT-ViHSD, over 83% (eighty-three percent) of comments "
+            "are CLEAN, 10.3% (ten point three percent) are HATE, and only 6.65% (six point six five percent) are OFFENSIVE. "
+            "Second, user text is noisy, filled with teencode, abbreviations, omitted diacritics, and context-dependent insults.\n\n"
+            "Today, fine-tuning multilingual transformers like mDeBERTa-v3 (em-de-BER-ta vee-three) is the standard approach. "
+            "However, prior papers often bundle multiple independent changes—custom classification heads, learning-rate schedules, "
+            "loss functions, class weights, and curricula—into a single headline score on 1 (one) random seed. "
+            "Without a shared split and backbone, we cannot tell which decision truly helps and which one is just noise.\n\n"
+            "Therefore, our research question is direct: if we strictly freeze the split, backbone, tokenizer, and random seeds "
+            "42 to 44 (forty-two to forty-four), how much do complex optimization recipes actually improve over a clean baseline?"
         ),
     },
     {
         "num": 3,
         "title": "Dataset & Controlled Experimental Protocol",
-        "time": "1:30 – 2:30 (1m 00s)",
+        "time": "2:10 – 3:40 (1m 30s)",
         "en": (
-            "To answer this rigorously, we built a strictly controlled protocol on UIT-ViHSD, containing 33,398 cleaned "
-            "Vietnamese comments across three classes: HATE, OFFENSIVE, and CLEAN. We use one fixed split—24,046 comments "
-            "for training, 2,672 for validation, and 6,680 for testing. Notice that a constant CLEAN predictor already "
-            "achieves 83.05% accuracy, which is why Macro-F1 is our primary metric.\n\n"
-            "Every single training run re-verifies the SHA-256 hash of the split manifest before starting, eliminating "
-            "any risk of silent reshuffling or data leakage. All models share the exact same backbone—microsoft/mdeberta-v3-base "
-            "in FP32 with max length 256—trained on a single consumer RTX 4060 GPU. Crucially, we run every recipe across "
-            "three random seeds (42, 43, and 44), totaling 18 full training runs, and evaluate all pairwise differences "
-            "using 10,000-resample paired bootstrap for Macro-F1 and exact McNemar tests for accuracy."
-        ),
-        "vi": (
-            "Để trả lời một cách chặt chẽ, chúng tôi xây dựng quy trình kiểm soát nghiêm ngặt trên UIT-ViHSD gồm 33.398 bình luận tiếng Việt "
-            "đã làm sạch với 3 nhãn: HATE, OFFENSIVE và CLEAN. Chúng tôi dùng một tập chia cố định: 24.046 mẫu train, 2.672 validation và 6.680 test. "
-            "Lưu ý rằng chỉ cần luôn đoán CLEAN cũng đã đạt 83,05% accuracy, nên Macro-F1 là thước đo chính.\n\n"
-            "Mỗi lần chạy huấn luyện đều tự kiểm tra lại mã băm SHA-256 của tập dữ liệu trước khi bắt đầu, loại bỏ hoàn toàn nguy cơ xáo trộn ngầm hay rò rỉ dữ liệu. "
-            "Tất cả mô hình dùng chung đúng một backbone là microsoft/mdeberta-v3-base (FP32, max length 256) trên một GPU phổ thông RTX 4060. "
-            "Quan trọng hơn, mỗi công thức được chạy trên 3 random seed (42, 43, 44) — tổng cộng 18 lần huấn luyện đầy đủ — "
-            "và kiểm định thống kê bằng Paired Bootstrap 10.000 lần cho Macro-F1 cùng Exact McNemar cho Accuracy."
+            "To answer this rigorously, we evaluate on UIT-ViHSD, containing 33,398 (thirty-three thousand, three hundred and ninety-eight) "
+            "cleaned Vietnamese comments across 3 (three) classes: HATE, OFFENSIVE, and CLEAN. "
+            "We store 1 (one) fixed split: 24,046 (twenty-four thousand and forty-six) comments for training, "
+            "2,672 (two thousand, six hundred and seventy-two) for validation, and 6,680 (six thousand, six hundred and eighty) for testing. "
+            "Because predicting all CLEAN already gives 83.05% (eighty-three point zero five percent) accuracy, "
+            "Macro-F1 (Macro eff-one) is our primary metric, always reported alongside per-class F1.\n\n"
+            "To guarantee strict split integrity, every training run automatically verifies the SHA-256 (shah two-fifty-six) digest of the "
+            "split manifest before starting, preventing any silent reshuffling or data leakage. "
+            "All 6 (six) systems share the exact same encoder—microsoft/mdeberta-v3-base with 12 (twelve) transformer layers and hidden size "
+            "768 (seven hundred and sixty-eight)—trained in FP32 (eff-pee thirty-two) with max length 256 (two hundred and fifty-six) on one "
+            "NVIDIA RTX 4060 (forty-sixty) Laptop GPU with 8 GB (eight gigabytes) of memory.\n\n"
+            "Crucially, we repeat all 6 (six) recipes across 3 (three) seeds—42, 43, and 44 (forty-two, forty-three, and forty-four)—"
+            "for 18 (eighteen) full training runs, and test significance using 10,000-resample (ten-thousand-resample) paired bootstrap "
+            "for Macro-F1 and exact McNemar (mik-NEE-mar) with Holm-Bonferroni correction for accuracy."
         ),
     },
     {
         "num": 4,
         "title": "The Six Optimization Recipes (M1–M6)",
-        "time": "2:30 – 3:45 (1m 15s)",
+        "time": "3:40 – 5:45 (2m 05s)",
         "en": (
-            "This table summarizes the six optimization recipes in our ablation chain, M1 through M6.\n\n"
-            "M1 is our clean baseline: a standard classification head, single-stage training, and class-weighted cross-entropy loss. "
-            "M2 isolates the effect of architecture by replacing the standard head with a custom multi-view pooling head "
-            "that combines mean, max, and attention pooling. "
-            "M3 adds discriminative learning rates—2e-5 for the encoder and 5e-4 for the head—together with two-stage training, "
-            "moving from cross-entropy to focal loss. "
-            "M4 tests a three-stage curriculum schedule that progresses from easier to harder examples. "
-            "Finally, we include two diagnostic probes: M5 probes an extended two-stage schedule to test whether longer training helps, "
-            "and M6 applies focal loss alone on the standard head to isolate the direct impact of focal loss on minority toxic classes."
-        ),
-        "vi": (
-            "Bảng này tóm tắt 6 công thức tối ưu hóa trong chuỗi ablation từ M1 đến M6.\n\n"
-            "M1 là baseline chuẩn: head phân loại mặc định, huấn luyện 1 giai đoạn với hàm Cross-Entropy có trọng số lớp. "
-            "M2 tách riêng ảnh hưởng của kiến trúc head bằng cách dùng custom multi-view pooling head kết hợp mean, max và attention pooling. "
-            "M3 bổ sung tốc độ học phân biệt (DLR: 2e-5 cho encoder và 5e-4 cho head) cùng huấn luyện 2 giai đoạn từ Cross-Entropy sang Focal loss. "
-            "M4 thử nghiệm lộ trình curriculum 3 giai đoạn đi từ mẫu dễ đến mẫu khó. "
-            "Cuối cùng, chúng tôi bổ sung hai cấu hình thăm dò: M5 kiểm tra việc kéo dài huấn luyện 2 giai đoạn có giúp ích không, "
-            "và M6 chỉ dùng Focal loss trên head mặc định để tách biệt tác động trực tiếp của Focal loss lên các lớp độc hại thiểu số."
+            "This table outlines our 6 (six) optimization recipes, M1 through M6 (em-one through em-six). "
+            "The first 4 (four) form a step-by-step ablation chain, while M5 and M6 serve as diagnostic probes.\n\n"
+            "M1 (em-one) is our clean baseline: it uses the standard DeBERTa head on the first token only, 1-stage (one-stage) training "
+            "at learning rate 3e-5 (three times ten to the minus five), unweighted cross-entropy, and argmax.\n\n"
+            "M2 (em-two) isolates architecture by adding a custom multi-view pooling head. Because the first token alone is fragile "
+            "when toxic trigger words appear later in noisy comments, M2 concatenates 3 (three) views—CLS token, masked mean, and masked max—"
+            "into a 2,304-dimensional (two thousand three hundred and four-dimensional) vector followed by LayerNorm and a 512-unit (five hundred and twelve-unit) MLP.\n\n"
+            "M3 (em-three), our full DLR 2-Stage recipe, adds 3 (three) ingredients: discriminative learning rates split into 4 (four) groups "
+            "from 5e-6 (five times ten to the minus six) at embeddings up to 1e-4 (one times ten to the minus four) at the head; "
+            "2-stage (two-stage) training moving from weighted cross-entropy to focal loss; and label-specific thresholds searched over a 101-point validation grid.\n\n"
+            "M4 (em-four) tests a 3-stage (three-stage) concept curriculum: Stage 1 (one) separates OFFENSIVE vs rest, "
+            "Stage 2 (two) separates HATE vs rest, and Stage 3 (three) returns to 3-class (three-class) training with weights 3 to 2 to 1.\n\n"
+            "Finally, M5 (em-five) extends M3's Stage 1 for 15 (fifteen) more epochs to check if longer cross-entropy training helps, "
+            "while M6 (em-six) applies focal loss and class weights directly on M1's standard head to isolate focal loss alone."
         ),
     },
     {
         "num": 5,
         "title": "Main Results: Multi-Seed Stability (Seeds 42–44)",
-        "time": "3:45 – 5:00 (1m 15s)",
+        "time": "5:45 – 7:45 (2m 00s)",
         "en": (
-            "Now let us look at the main results across all three seeds. Our headline finding is deliberately honest and illuminating: "
-            "all six optimization recipes converge inside a very narrow Macro-F1 band, from 65.74% to 66.52%, with standard deviations below 1%. "
-            "Under our 10,000-resample paired bootstrap test, zero out of 15 pairwise Macro-F1 differences are statistically significant.\n\n"
-            "Looking closer at individual strengths: across three seeds, M4 Curriculum achieves the highest mean Macro-F1 "
-            "at 66.52% ± 0.58%, peaking at 67.18% on seed 43. M3 (DLR 2-Stage) is the most stable across seeds, with a standard deviation "
-            "of just 0.16%, and achieved the highest single run on seed 42 at 66.38%. Meanwhile, M6 (Focal Probe) achieves the best mean "
-            "HATE F1 at 60.97% ± 0.13%, showing that focal loss consistently boosts minority hate detection without needing a complex head or multi-stage schedule."
-        ),
-        "vi": (
-            "Bây giờ hãy xem kết quả chính trên cả 3 seed. Phát hiện trung tâm của chúng tôi rất trung thực và đáng suy ngẫm: "
-            "cả 6 công thức tối ưu đều hội tụ trong một dải Macro-F1 rất hẹp, từ 65,74% đến 66,52%, với độ lệch chuẩn đều dưới 1%. "
-            "Theo kiểm định Paired Bootstrap 10.000 lần, không có cặp mô hình nào (0/15 cặp) khác biệt Macro-F1 có ý nghĩa thống kê.\n\n"
-            "Xét chi tiết từng mục tiêu: trên 3 seed, M4 Curriculum đạt Macro-F1 trung bình cao nhất ở mức 66,52% ± 0,58% (đỉnh 67,18% ở seed 43). "
-            "M3 (DLR 2-Stage) ổn định nhất với độ lệch chuẩn chỉ 0,16% và dẫn đầu trên seed 42 (66,38%). "
-            "Trong khi đó, M6 (Focal Probe) đạt HATE F1 trung bình tốt nhất là 60,97% ± 0,13%, cho thấy Focal loss cải thiện ổn định việc bắt lớp HATE "
-            "mà không cần đến head phức tạp hay huấn luyện nhiều giai đoạn."
+            "Now let us examine our 3-seed (three-seed) test results. Our main finding is intentionally honest and revealing: "
+            "all 6 (six) optimization recipes converge inside a very narrow Macro-F1 band. Across 3 (three) seeds, mean Macro-F1 spans only "
+            "65.74% (sixty-five point seven four percent) for M5 to 66.52% (sixty-six point five two percent) for M4, "
+            "with standard deviations below 1% (one percent).\n\n"
+            "Under 10,000-resample (ten-thousand-resample) paired bootstrap, 95% (ninety-five percent) confidence intervals are roughly "
+            "±1.9% (plus or minus one point nine percent) wide. Even the largest seed-42 (seed forty-two) gap between M3 at "
+            "66.38% (sixty-six point three eight percent) and M5 at 65.36% (sixty-five point three six percent)—a 1.02% difference—"
+            "has a confidence interval crossing 0 (zero), with p = 0.11 (zero point one one). "
+            "Thus, 0 out of 15 (zero out of fifteen) pairwise Macro-F1 differences are statistically significant.\n\n"
+            "Interestingly, model rankings even flip across seeds: on seed 42, M3 leads at 66.38%, whereas M2's custom head adds only "
+            "+0.30% (plus zero point three zero percent) over M1 (65.45% to 65.75%). Yet across all 3 (three) seeds, M4 Curriculum achieves the highest "
+            "mean Macro-F1 at 66.52% ± 0.58% (peaking at 67.18% on seed 43), M3 is the most stable with 0.16% standard deviation, "
+            "and M6 Focal achieves the best mean HATE F1 at 60.97% ± 0.13%."
         ),
     },
     {
         "num": 6,
         "title": "Per-Class F1 Breakdown Across M1–M6",
-        "time": "5:00 – 6:00 (1m 00s)",
+        "time": "7:45 – 9:30 (1m 45s)",
         "en": (
-            "Why does Macro-F1 plateau across all six recipes? Breaking down F1 by class gives a very clear answer.\n\n"
-            "On the right chart, look at the CLEAN class: every single model is already saturated between 93.4% and 94.2%, "
-            "leaving almost no room for improvement. For the HATE class, we do see a meaningful response to focal loss, "
-            "where M6 climbs to nearly 61% F1. However, look at the middle group—OFFENSIVE: across every single recipe, "
-            "regardless of custom pooling, discriminative learning rates, or curriculum stages, OFFENSIVE F1 remains stuck "
-            "between 43.5% and 45.6%. This tells us something fundamental: the binding constraint is not the optimizer—it is "
-            "the small support (444 test comments) and label ambiguity of the OFFENSIVE class."
-        ),
-        "vi": (
-            "Vì sao Macro-F1 bị chững lại ở cả 6 công thức? Biểu đồ phân tách F1 theo từng lớp cho thấy câu trả lời rất rõ ràng.\n\n"
-            "Ở biểu đồ bên phải, lớp CLEAN đã gần như bão hòa ở mức 93,4% đến 94,2% ở mọi mô hình, hầu như không còn dư địa tăng thêm. "
-            "Với lớp HATE, mô hình có phản hồi tích cực với Focal loss khi M6 đạt gần 61% F1. "
-            "Tuy nhiên, hãy nhìn nhóm ở giữa là OFFENSIVE: dù thay đổi head, DLR hay curriculum, OFFENSIVE F1 vẫn đứng yên quanh 43,5% đến 45,6%. "
-            "Điều này cho thấy một sự thật cốt lõi: nút thắt hiện tại không nằm ở bộ tối ưu, mà nằm ở số lượng mẫu ít (chỉ 444 mẫu test) "
-            "và ranh giới nhãn mơ hồ của lớp OFFENSIVE."
+            "Why does Macro-F1 plateau across all 6 (six) recipes? The per-class breakdown gives a crystal-clear answer.\n\n"
+            "Look at CLEAN on the right: every model is already saturated between 93.4% (ninety-three point four percent) "
+            "and 94.2% (ninety-four point two percent) F1, leaving almost no headroom left. "
+            "For HATE on the left, focal loss produces a clear gain, lifting M6 (em-six) to 60.88% (sixty point eight eight percent) on seed 42 "
+            "and 60.97% (sixty point nine seven percent) across 3 (three) seeds.\n\n"
+            "However, look at OFFENSIVE in the middle: across every single recipe—regardless of custom pooling, DLR, or 3-stage curriculum—"
+            "OFFENSIVE F1 stays stuck between 43.5% (forty-three point five percent) and 45.6% (forty-five point six percent), "
+            "with 38% to 46% (thirty-eight to forty-six percent) of OFFENSIVE comments misrouted.\n\n"
+            "When we inspect surface cues on M3, Macro-F1 drops to 61% (sixty-one percent) on very long comments—where OFFENSIVE recall "
+            "falls to 14% (fourteen percent)—and degrades on teencode and no-diacritic text. We also re-checked the test set after removing "
+            "109 (one hundred and nine) duplicate rows, and the 45% ceiling stayed unchanged. This confirms the bottleneck is scarce, "
+            "ambiguous OFFENSIVE data—only 444 (four hundred and forty-four) test samples—not the optimizer."
         ),
     },
     {
         "num": 7,
         "title": "The Imbalanced-Classification Trap",
-        "time": "6:00 – 7:00 (1m 00s)",
+        "time": "9:30 – 11:25 (1m 55s)",
         "en": (
-            "Next, these normalized confusion matrices illustrate a classic pitfall we call the imbalanced-classification trap.\n\n"
-            "On seed 42, M5 achieves the highest overall accuracy at 87.83%, yet it records the lowest Macro-F1 at 65.36%. "
-            "Why? Because it predicts more comments as CLEAN, sacrificing minority recall. In contrast, look at M6 (Focal Probe) "
-            "on the right: it has the lowest accuracy at 86.33%—significantly lower than M1 and M3 under exact McNemar with p < 0.001—"
-            "precisely because it trades a small drop in CLEAN recall (from 95% to 92%) for a major jump in HATE recall "
-            "(from 54% in M1 to 65% in M6). Also note that in M3 and M4, early stopping frequently selected Stage-1 checkpoints "
-            "on validation, meaning extra stages added training cost without selected gain."
-        ),
-        "vi": (
-            "Tiếp theo, các ma trận nhầm lẫn chuẩn hóa này minh họa rõ cái bẫy kinh điển của bài toán mất cân bằng lớp.\n\n"
-            "Trên seed 42, M5 đạt Accuracy cao nhất là 87,83%, nhưng lại có Macro-F1 thấp nhất là 65,36%. "
-            "Tại sao? Vì nó thiên về đoán nhãn CLEAN và hy sinh độ phủ của lớp thiểu số. "
-            "Ngược lại, nhìn sang M6 (Focal Probe) bên phải: Accuracy thấp nhất (86,33%, thấp hơn có ý nghĩa thống kê so với M1 và M3 với McNemar p < 0,001) "
-            "chính vì nó đánh đổi một chút CLEAN recall (từ 95% xuống 92%) để tăng vọt HATE recall từ 54% ở M1 lên tới 65% ở M6. "
-            "Ngoài ra, ở M3 và M4, early stopping thường giữ lại checkpoint Stage 1 trên tập validation, nên các giai đoạn sau tốn chi phí nhưng không được chọn."
+            "These normalized confusion matrices illustrate our clearest practical warning: the imbalanced-classification trap.\n\n"
+            "On seed 42 (forty-two), M5 (em-five)—which simply continued Stage-1 cross-entropy for 15 (fifteen) extra epochs—"
+            "wins the highest overall accuracy at 87.83% (eighty-seven point eight three percent) and highest CLEAN F1 at 94.15%. "
+            "Yet M5 has the lowest Macro-F1 at 65.36% (sixty-five point three six percent), the lowest OFFENSIVE recall at 38.1% "
+            "(thirty-eight point one percent), and the lowest ROC-AUC at 0.8096. Longer cross-entropy training simply drifts toward the 83% CLEAN majority.\n\n"
+            "Now look at the opposite extreme, M6 (em-six) Focal Probe on the right: M6 has the lowest accuracy at 86.33% "
+            "(eighty-six point three three percent), statistically lower than M3 (p = 1.6 × 10^-4) and M1 (p = 2.7 × 10^-4) under exact McNemar "
+            "surviving Holm-Bonferroni correction. Why? Because M6 trades a small drop in CLEAN recall—from 95% to 92.2%—"
+            "for the highest HATE recall at 64.7% (sixty-four point seven percent, up from 53.8% in M1) and best probability calibration "
+            "(ECE 0.068 vs 0.120 for M3).\n\n"
+            "Also notice why multi-stage training did not dominate: on seed 42, validation early stopping froze M3 at the end of Stage 1 (epoch 15, val Macro-F1 70.89%) "
+            "and froze M4 at Stage 1 epoch 1 (val 69.42%)—proving that the same focal ingredient works alone in M6 but fails after M3's Stage 1."
         ),
     },
     {
         "num": 8,
         "title": "Ranking Quality: ROC & Precision–Recall Curves",
-        "time": "7:00 – 7:50 (50s)",
+        "time": "11:25 – 12:40 (1m 15s)",
         "en": (
-            "In real-world moderation platforms, hard argmax labels are only half the story—human moderators rely on "
-            "probability ranking to review the highest-risk comments first.\n\n"
-            "Comparing the Macro ROC curves on the left and Precision–Recall curves on the right, we see that M6 (Focal) "
-            "achieves the highest seed-42 Macro ROC-AUC at 0.8930, and simpler single-stage models (M1 and M2) maintain over "
-            "0.90 three-seed mean AUC. By contrast, aggressive multi-stage schedules like M5 actually degrade probability ranking "
-            "down to 0.8096 on seed 42. Thus, simpler or focal-weighted recipes are much safer when feeding a human-in-the-loop review queue."
-        ),
-        "vi": (
-            "Trong hệ thống kiểm duyệt thực tế, nhãn dự đoán cứng mới chỉ là một nửa câu chuyện—kiểm duyệt viên cần xếp hạng xác suất "
-            "để ưu tiên xử lý các bình luận có rủi ro cao nhất trước.\n\n"
-            "So sánh đường cong Macro ROC bên trái và Precision–Recall bên phải, M6 (Focal) đạt Macro ROC-AUC cao nhất trên seed 42 là 0,8930, "
-            "và các mô hình 1 giai đoạn đơn giản (M1, M2) duy trì AUC trung bình 3 seed trên 0,90. Ngược lại, lịch huấn luyện nhiều giai đoạn nặng như M5 "
-            "lại làm suy giảm chất lượng xếp hạng xuống còn 0,8096 trên seed 42. Do đó, các công thức đơn giản hoặc Focal loss an toàn hơn nhiều cho hàng đợi kiểm duyệt."
+            "In production moderation platforms, hard argmax labels are only half of the pipeline. "
+            "Human moderators rely heavily on probability ranking to triage the highest-risk comments at the top of the review queue.\n\n"
+            "Comparing Macro ROC (ar-oh-see) curves on the left and Precision–Recall curves on the right, M6 (em-six) Focal achieves the top seed-42 "
+            "Macro ROC-AUC at 0.8930 (zero point eight nine three zero), while simpler 1-stage (one-stage) models M1 and M2 maintain "
+            "above 0.90 (zero point nine zero) three-seed mean AUC—0.9064 (zero point nine zero six four) for M1 and 0.9026 for M2. "
+            "M1 also leads Macro Average Precision on seed 42 at 0.6599 (zero point six five nine nine).\n\n"
+            "In contrast, aggressive extended training in M5 degrades probability ranking sharply down to 0.8096 on seed 42 "
+            "(and 0.8524 across 3 seeds). Consistent with Saito and Rehmsmeier's classic finding on imbalanced evaluation, "
+            "simpler or focal-weighted recipes preserve ranking quality much more safely for human review queues."
         ),
     },
     {
         "num": 9,
         "title": "Key Takeaways & Practical Guidelines",
-        "time": "7:50 – 9:05 (1m 15s)",
+        "time": "12:40 – 14:00 (1m 20s)",
         "en": (
-            "From these 18 controlled runs, we distill four practical guidelines for practitioners building Vietnamese content moderation systems:\n\n"
-            "First, there is no silver-bullet optimizer. A sub-one-point Macro-F1 gap easily falls inside random seed and bootstrap noise, "
-            "so multi-seed variance and significance testing are essential before claiming breakthroughs.\n"
-            "Second, avoid the accuracy trap. On an 83%-CLEAN dataset, optimizing for accuracy rewards ignoring toxic minorities; "
-            "always evaluate using Macro-F1, per-class F1, and ROC/PR-AUC.\n"
-            "Third, match the recipe to your operational goal. If you want balanced Macro-F1 and low variance, choose M4 Curriculum or M3 DLR 2-Stage. "
-            "If safety-first HATE recall and queue ranking are your priority, choose M6 Focal.\n"
-            "Fourth, invest in data rather than heavier optimizers. Breaking the 45% OFFENSIVE ceiling requires data-centric work—"
-            "such as span supervision, hard-negative mining, and lexicon hybrids."
-        ),
-        "vi": (
-            "Từ 18 lần chạy kiểm soát chặt chẽ, chúng tôi rút ra 4 khuyến nghị thực tiễn cho người xây dựng hệ thống kiểm duyệt tiếng Việt:\n\n"
-            "Thứ nhất, không có bộ tối ưu 'vạn năng'. Chênh lệch dưới 1 điểm Macro-F1 hoàn toàn nằm trong nhiễu seed và bootstrap, "
-            "nên luôn cần báo cáo độ lệch chuẩn đa seed và kiểm định thống kê.\n"
-            "Thứ hai, tránh bẫy Accuracy. Trên dữ liệu 83% CLEAN, tối ưu theo Accuracy sẽ khuyến khích bỏ qua lớp độc hại thiểu số; "
-            "luôn phải đánh giá bằng Macro-F1, F1 từng lớp và ROC/PR-AUC.\n"
-            "Thứ ba, chọn công thức theo mục tiêu vận hành: dùng M4 hoặc M3 nếu cần Macro-F1 cân bằng và ổn định; dùng M6 Focal nếu ưu tiên bắt HATE và xếp hạng hàng đợi.\n"
-            "Thứ tư, hãy đầu tư vào dữ liệu thay vì bộ tối ưu phức tạp hơn. Để phá vỡ trần 45% của lớp OFFENSIVE cần hướng data-centric như giám sát theo span, khai thác hard-negative và kết hợp luật từ điển."
+            "From our 18 (eighteen) controlled training runs and statistical diagnostics, we distill 4 (four) practical guidelines:\n\n"
+            "First, there is no silver-bullet optimizer. A sub-one-point Macro-F1 difference sits inside our ±1.9% bootstrap margin and seed noise, "
+            "so multi-seed variance and paired significance testing are mandatory before claiming breakthroughs.\n\n"
+            "Second, never optimize for accuracy alone on an 83%-CLEAN (eighty-three percent clean) corpus. Accuracy rewards ignoring toxic minorities; "
+            "always evaluate using Macro-F1, HATE and OFFENSIVE F1, calibration error (ECE), and ROC/PR-AUC.\n\n"
+            "Third, match the optimization recipe to your operational priority. Choose M4 Curriculum (66.52%) or M3 DLR (0.16% SD) for balanced "
+            "automated moderation with minimal variance; choose M6 Focal Probe when safety-first HATE recall (60.97% F1), calibration (ECE 0.068), "
+            "and queue ranking matter most.\n\n"
+            "Fourth, invest in data rather than heavier optimizers. Breaking the 45% (forty-five percent) OFFENSIVE ceiling requires data-centric "
+            "solutions such as span-level supervision, hard-negative mining, and lexicon-hybrid pipelines."
         ),
     },
     {
         "num": 10,
         "title": "Conclusion & Future Work",
-        "time": "9:05 – 10:00 (55s)",
+        "time": "14:00 – 15:00 (1m 00s)",
         "en": (
-            "To conclude, SensitiveAI offers a strictly controlled, SHA-256-verified ablation benchmark of six optimization recipes on UIT-ViHSD. "
-            "By transparently reporting null Macro-F1 separations alongside statistically significant accuracy–recall trade-offs, "
-            "we hope to save researchers from over-engineering optimizers and refocus effort on data quality.\n\n"
-            "For future work, we plan to run controlled cross-backbone comparisons—including PhoBERT, ViSoBERT, and XLM-R—on this exact same split, "
-            "enrich training with span-level supervision and targeted OFFENSIVE examples, and benchmark end-to-end inference latency.\n\n"
-            "All code, configuration files, split hashes, and frozen predictions are publicly available on our GitHub repository. "
-            "Thank you very much for your attention, and I am happy to answer any questions!"
-        ),
-        "vi": (
-            "Tóm lại, SensitiveAI cung cấp một bộ benchmark ablation được kiểm soát chặt chẽ và xác thực SHA-256 cho 6 công thức tối ưu trên UIT-ViHSD. "
-            "Bằng cách báo cáo minh bạch kết quả trung tính về Macro-F1 cùng sự đánh đổi có ý nghĩa thống kê giữa Accuracy và Recall, "
-            "chúng tôi hy vọng giúp cộng đồng tránh phức tạp hóa bộ tối ưu một cách không cần thiết và tập trung nguồn lực vào chất lượng dữ liệu.\n\n"
-            "Trong tương lai, chúng tôi sẽ so sánh đa backbone (PhoBERT, ViSoBERT, XLM-R) trên đúng tập chia này, "
-            "bổ sung giám sát mức cụm từ (span) và mẫu OFFENSIVE mục tiêu, đồng thời đo đạc độ trễ suy luận thực tế.\n\n"
-            "Toàn bộ mã nguồn, cấu hình, mã băm tập chia và dự đoán đã được công khai trên GitHub. "
-            "Xin chân thành cảm ơn sự lắng nghe của quý vị, và tôi rất sẵn lòng trả lời các câu hỏi!"
+            "To conclude, SensitiveAI provides a strictly controlled, SHA-256-verified (shah two-fifty-six verified) ablation study of 6 (six) "
+            "optimization recipes on UIT-ViHSD. By transparently reporting null Macro-F1 separations alongside statistically significant accuracy–recall "
+            "trade-offs, we show that data constraints outweigh heavy optimization engineering on Vietnamese hate speech.\n\n"
+            "For future work, we outline 3 (three) directions: first, expanding seed counts and running controlled cross-backbone benchmarks—"
+            "including PhoBERT, ViSoBERT, and XLM-R—on this exact same SHA-256 split; second, enriching data via span-level supervision "
+            "like ViHOS and targeted OFFENSIVE examples; and third, conducting a controlled head-vs-head latency study for real-time deployment.\n\n"
+            "All code, 6 (six) configuration files, split hashes, and frozen predictions are open-source on our GitHub repository. "
+            "Thank you very much for your attention, and I am happy to answer your questions!"
         ),
     },
     {
@@ -253,13 +214,9 @@ SLIDE_SCRIPTS = [
         "title": "Backup 1: Validation Loss & Accuracy Dynamics (Q&A)",
         "time": "Q&A Backup",
         "en": (
-            "If asked about overfitting or training convergence: As shown in this validation curve, early stopping with patience 3 "
-            "on validation Macro-F1 selects peak checkpoints well before validation loss overfits. You can also see why Stage 2 and Stage 3 "
-            "in M3–M5 rarely beat Stage 1 validation Macro-F1 on seed 42."
-        ),
-        "vi": (
-            "Dùng khi hội đồng hỏi về overfitting hoặc tốc độ hội tụ: Biểu đồ validation cho thấy early stopping (patience 3 theo val Macro-F1) "
-            "đã chọn đúng checkpoint tốt nhất trước khi loss bị overfit, đồng thời giải thích vì sao Stage 2/3 ở M3–M5 hiếm khi vượt Stage 1 trên seed 42."
+            "If asked about overfitting or training convergence: As shown in this validation curve, early stopping with patience 3 (three) "
+            "on validation Macro-F1 selects peak checkpoints well before validation loss overfits. You can also see why Stage 2 (two) and "
+            "Stage 3 (three) in M3 through M5 rarely surpassed Stage 1 (one) validation Macro-F1 on seed 42 (forty-two)."
         ),
     },
     {
@@ -268,197 +225,273 @@ SLIDE_SCRIPTS = [
         "time": "Q&A Backup",
         "en": (
             "Quick Q&A reference slide covering: (1) Why mDeBERTa-v3-base instead of PhoBERT, (2) Why M3/M4 froze Stage-1 on seed 42, "
-            "(3) Why OFFENSIVE F1 plateaus around 45% (including duplicate-free check), and (4) Exact Bootstrap & McNemar p-values."
-        ),
-        "vi": (
-            "Slide tra cứu nhanh cho phần Q&A gồm 4 câu hỏi phổ biến nhất: (1) Lý do chọn mDeBERTa-v3 thay vì PhoBERT, "
-            "(2) Vì sao M3/M4 dừng ở Stage 1 trên seed 42, (3) Vì sao OFFENSIVE F1 chững ở ~45%, và (4) Số liệu Bootstrap & McNemar."
+            "(3) Why OFFENSIVE F1 plateaus around 45% (forty-five percent), and (4) Exact Bootstrap (0 out of 15 pairs significant) & "
+            "McNemar (p less than zero point zero zero one, surviving Holm-Bonferroni) results."
         ),
     },
 ]
 
 QA_ITEMS = [
     (
-        "Q1: Why did you use mDeBERTa-v3-base instead of Vietnamese-specific models like PhoBERT or ViSoBERT?",
-        "Our goal was to strictly isolate optimization recipes on a single multilingual backbone so the pipeline can later generalize to bilingual and code-mixed Vietnamese–English social media comments. Controlled cross-backbone comparisons (PhoBERT, ViSoBERT, XLM-R) on the exact same SHA-256 split are our immediate next step.",
-        "Mục tiêu của bài là cô lập riêng ảnh hưởng của các công thức tối ưu trên một backbone đa ngôn ngữ để dễ mở rộng sang kiểm duyệt song ngữ Việt–Anh / pha trộn ngôn ngữ. So sánh đa backbone (PhoBERT, ViSoBERT, XLM-R) trên cùng tập chia SHA-256 là bước tiếp theo của nhóm."
+        "Q1 (Backbone Choice): Why did you use mDeBERTa-v3-base instead of Vietnamese-specific models like PhoBERT, ViSoBERT, or ViHateT5?",
+        "Thank you for that great question, Professor. Our primary goal in this study was to isolate the effect of optimization recipes—head, learning rates, loss, and curriculum—without confounding backbone differences. We chose mDeBERTa-v3-base because Vietnamese social media frequently contains English code-mixing and teencode, and a multilingual backbone directly supports our broader bilingual moderation pipeline. Conducting a controlled cross-backbone benchmark with PhoBERT, ViSoBERT, and XLM-R on this exact same SHA-256 (shah two-fifty-six) split is our immediate next step.",
+        "Cảm ơn câu hỏi rất hay của Giáo sư. Mục tiêu chính của bài là cô lập riêng ảnh hưởng của các công thức tối ưu hóa mà không bị nhiễu do khác backbone. Nhóm chọn mDeBERTa-v3-base vì bình luận mạng xã hội Việt Nam hay pha trộn tiếng Anh/teencode và dễ mở rộng sang hệ thống song ngữ. So sánh có kiểm soát giữa PhoBERT, ViSoBERT, XLM-R trên đúng tập chia SHA-256 này là bước tiếp theo của nhóm."
     ),
     (
-        "Q2: If no Macro-F1 difference is statistically significant, what is the scientific value of this paper?",
-        "Reporting rigorously controlled null results is critical in applied NLP: many papers claim 1–2 point gains from complex heads or multi-stage curricula using a single seed or different splits. We prove that on ViHSD, those gains fall inside seed and bootstrap variance, expose the accuracy trap (M5 vs M6), and show that data quality—especially for OFFENSIVE—is the true bottleneck.",
-        "Việc báo cáo kết quả null dưới thực nghiệm kiểm soát chặt có giá trị khoa học lớn: nhiều bài báo tuyên bố tăng 1–2 điểm nhờ kiến trúc phức tạp nhưng chỉ chạy 1 seed. Chúng tôi chứng minh mức chênh lệch đó nằm trong nhiễu ngẫu nhiên, chỉ ra bẫy Accuracy (M5 vs M6) và khẳng định nút thắt thực sự nằm ở dữ liệu lớp OFFENSIVE."
+        "Q2 (Novelty / Null Result): If none of the Macro-F1 differences are statistically significant, what is the main scientific contribution of your paper?",
+        "That is a very important question. In applied NLP, many papers report 1 to 2 (one to two) percentage-point gains from complex heads or multi-stage curricula, often using a single random seed or different splits. Our contribution is showing, under strict SHA-256 (shah two-fifty-six) control across 18 (eighteen) runs, that those gains fall within seed and bootstrap variance. We also provide two concrete positive findings: we prove the accuracy trap statistically (M5 vs M6, McNemar p less than zero point zero zero one) and show that OFFENSIVE F1 (~45%, forty-five percent) is a data bottleneck rather than an optimizer bottleneck.",
+        "Đây là câu hỏi rất quan trọng. Nhiều bài NLP ứng dụng báo cáo tăng 1–2 điểm nhờ kiến trúc phức tạp nhưng chỉ chạy 1 seed hoặc khác tập chia. Đóng góp của nhóm là chứng minh dưới kiểm soát SHA-256 trên 18 lần chạy rằng mức tăng đó nằm trong nhiễu ngẫu nhiên; đồng thời chứng minh bằng kiểm định thống kê cái bẫy Accuracy (M5 vs M6, p < 0,001) và chỉ ra nút thắt thực sự nằm ở dữ liệu lớp OFFENSIVE (~45%)."
     ),
     (
-        "Q3: Why is OFFENSIVE F1 stuck around 45% across all six models?",
-        "OFFENSIVE is the smallest minority class (only 6.65% of test = 444 comments) and sits on a subjective boundary between casual profanity (CLEAN) and targeted slurs (HATE). We also verified on a duplicate-free test subset (removing 109 duplicates) that this ceiling is not an artifact of test duplicates.",
-        "OFFENSIVE là lớp ít mẫu nhất (chỉ 6,65% tập test = 444 bình luận) và nằm ở ranh giới chủ quan giữa chửi thề thông thường (CLEAN) và công kích nhắm đối tượng (HATE). Nhóm cũng đã kiểm tra trên tập test loại bỏ 109 mẫu trùng lặp và xác nhận giới hạn này không phải do trùng dữ liệu."
+        "Q3 (Seed Count): You only ran 3 seeds (42, 43, 44). Is 3 seeds statistically sufficient to draw conclusions about training stability?",
+        "Thank you for pointing this out. Three seeds—totaling 18 (eighteen) full fine-tuning runs on a single consumer RTX 4060 (forty-sixty) GPU—already revealed that seed-to-seed standard deviation is below 1% (one percent), specifically 0.16% to 0.97% (zero point one six to zero point nine seven percent), and that the top-ranked recipe changes between seed 42 (M3) and seed 43 (M4). We explicitly acknowledge in Limitations that expanding to 5 or 10 (five or ten) seeds is needed to quantify training variance even more tightly.",
+        "Cảm ơn Giáo sư đã lưu ý. Với 3 seed (18 lần chạy đầy đủ trên 1 GPU RTX 4060), thực nghiệm đã đủ cho thấy độ lệch chuẩn dưới 1% (0,16%–0,97%) và thứ hạng mô hình tốt nhất bị đảo giữa seed 42 (M3) và seed 43 (M4). Nhóm cũng đã ghi rõ trong phần Limitations rằng mở rộng lên 5–10 seed sẽ giúp ước lượng phương sai chặt chẽ hơn nữa."
     ),
     (
-        "Q4: Which model would you actually deploy in production?",
-        "It depends on the platform's moderation policy: if the platform prioritizes balanced automated classification with minimal variance, we recommend M4 Curriculum (66.52% mean Macro-F1) or M3 DLR (SD 0.16%). If the platform uses a human-in-the-loop review queue where catching HATE speech and ranking high-risk posts first is critical, we recommend M6 Focal (60.97% HATE F1, 0.8930 ROC-AUC).",
-        "Tùy chính sách kiểm duyệt của nền tảng: nếu cần phân loại tự động cân bằng và ít biến động thì chọn M4 (66,52% Macro-F1) hoặc M3 (độ lệch chuẩn 0,16%). Nếu vận hành hàng đợi kiểm duyệt có người rà soát và ưu tiên không bỏ sót HATE thì chọn M6 Focal (60,97% HATE F1, 0,8930 ROC-AUC)."
+        "Q4 (Curriculum Learning): Why did M3 and M4 freeze Stage-1 checkpoints on seed 42? Does that mean curriculum learning does not work?",
+        "Great observation. On seed 42 (forty-two), validation early stopping with patience 3 (three) selected Stage-1 (stage-one) checkpoints because later stages slightly lowered validation Macro-F1 even when training loss decreased. However, across all 3 (three) seeds, M4 (em-four) Curriculum still achieved the highest mean Macro-F1 at 66.52% (sixty-six point five two percent), peaking at 67.18% (sixty-seven point one eight percent) on seed 43 (forty-three). So curriculum learning is not harmful—it simply does not produce a guaranteed, statistically significant win over simpler recipes on every seed.",
+        "Nhận xét rất tinh tế. Trên seed 42, early stopping (patience 3) giữ lại checkpoint Stage 1 vì các giai đoạn sau giảm nhẹ val Macro-F1. Tuy nhiên tính trung bình cả 3 seed, M4 Curriculum vẫn dẫn đầu Macro-F1 (66,52%, đỉnh 67,18% ở seed 43). Như vậy curriculum không tệ, nhưng nó không đảm bảo thắng chắc chắn ở mọi seed so với công thức đơn giản hơn."
     ),
     (
-        "Q5: Did you evaluate inference speed or latency of the custom multi-view head?",
-        "In this paper we focused strictly on controlled classification and ranking quality on a single RTX 4060 GPU and transparently noted in Limitations that a controlled latency benchmark of the custom head versus standard head is left for future work (and explored in our follow-up end-to-end bilingual system).",
-        "Trong bài này nhóm tập trung hoàn toàn vào chất lượng phân loại và xếp hạng có kiểm soát trên 1 GPU RTX 4060, và đã ghi minh bạch trong Limitations rằng việc đo độ trễ chi tiết giữa custom head và standard head là hướng mở rộng tiếp theo (và được triển khai trong hệ thống song ngữ end-to-end)."
+        "Q5 (OFFENSIVE Ceiling): Why is OFFENSIVE F1 stuck around 45% across all six models? How would you improve it?",
+        "There are two root causes. First, OFFENSIVE is the smallest minority class—only 6.65% (six point six five percent) of the test set, or 444 (four hundred and forty-four) comments. Second, in Vietnamese social media, OFFENSIVE sits on a very subjective boundary between casual profanity labeled CLEAN and targeted attacks labeled HATE. To break this 45% (forty-five percent) ceiling, we believe data-centric approaches are required: targeted OFFENSIVE data augmentation, span-level supervision such as ViHOS (vee-hoss), and hard-negative mining.",
+        "Có hai nguyên nhân gốc: thứ nhất, OFFENSIVE là lớp nhỏ nhất (chỉ 6,65% tập test = 444 bình luận); thứ hai, ranh giới giữa chửi thề xã giao (CLEAN), xúc phạm (OFFENSIVE) và công kích thù ghét (HATE) rất chủ quan. Để phá trần 45%, cần hướng data-centric: bổ sung dữ liệu OFFENSIVE mục tiêu, học giám sát theo span (như ViHOS) và khai thác hard-negative."
+    ),
+    (
+        "Q6 (Accuracy Trap): Why did M5 get the highest accuracy (87.83%) while having the lowest Macro-F1 (65.36%)?",
+        "Because 83.05% (eighty-three point zero five percent) of the ViHSD test set is CLEAN. When M5 (em-five) trained longer in Stage 1 (stage one), it became slightly more conservative and predicted more borderline comments as CLEAN. That boosted CLEAN precision and overall accuracy to 87.83% (eighty-seven point eight three percent), but hurt minority recall on HATE and OFFENSIVE, pulling Macro-F1 down to 65.36% (sixty-five point three six percent). That is why accuracy is unsafe as a model-selection metric on imbalanced moderation datasets.",
+        "Vì 83,05% tập test ViHSD là CLEAN. Khi M5 huấn luyện dài hơn ở Stage 1, nó trở nên bảo thủ hơn và đoán nhiều mẫu ranh giới thành CLEAN, đẩy Accuracy lên 87,83% nhưng làm giảm recall của HATE/OFFENSIVE khiến Macro-F1 tụt xuống 65,36%. Vì thế không được dùng Accuracy để chọn mô hình trên dữ liệu mất cân bằng."
+    ),
+    (
+        "Q7 (Duplicates in ViHSD): We know ViHSD has duplicate comments in the test set. Did those duplicates bias your evaluation?",
+        "Thank you for asking—we specifically checked this in our paper! The 6,680 (six thousand, six hundred and eighty) test comments contain 109 (one hundred and nine) duplicate rows, leaving 6,571 (six thousand, five hundred and seventy-one) unique texts. We kept the official frozen split for comparability, and also re-evaluated all 6 (six) models on the duplicate-free subset: every ranking and conclusion—including the ~45% (forty-five percent) OFFENSIVE ceiling and the narrow Macro-F1 spread—remained completely unchanged.",
+        "Cảm ơn câu hỏi của Giáo sư—nhóm đã kiểm tra kỹ vấn đề này! Tập test 6.680 mẫu có 109 dòng trùng lặp (còn 6.571 văn bản duy nhất). Nhóm giữ nguyên split gốc để dễ so sánh, đồng thời đánh giá lại cả 6 mô hình trên tập đã lọc trùng: toàn bộ thứ hạng và kết luận (kể cả trần 45% của OFFENSIVE) hoàn toàn không thay đổi."
+    ),
+    (
+        "Q8 (Teencode & Obfuscation): How do these transformer models handle Vietnamese teencode, omitted diacritics, or adversarial character substitutions?",
+        "Multilingual SentencePiece tokenization in mDeBERTa-v3 handles common slang reasonably well, but pure neural models remain vulnerable to rare teencode, inserted separators, and creative spelling bypasses without retraining. In our broader SensitiveAI system, we address this by pairing the fine-tuned transformer with an editable lexicon-based rule engine that applies 4 (four) anti-obfuscation views—accentless, leet, repeat-collapsed, and separator-stripped—providing both obfuscation coverage and span-level audit evidence.",
+        "Tokenizer SentencePiece của mDeBERTa-v3 xử lý khá tốt từ lóng phổ biến, nhưng mô hình nơ-ron thuần vẫn dễ bị qua mặt bởi teencode mới, chèn ký tự ngăn cách hoặc viết tắt. Trong hệ thống SensitiveAI đầy đủ, nhóm kết hợp transformer này với bộ luật từ điển có thể chỉnh sửa hỗ trợ 4 góc nhìn chống lách luật để vừa bắt teencode vừa truy xuất bằng chứng."
+    ),
+    (
+        "Q9 (Efficiency & Deployment): Does the custom multi-view pooling head add significant latency? Can it run in real time?",
+        "In this paper, we focused on controlled classification and ranking quality on a single RTX 4060 (forty-sixty) Laptop GPU and noted in Limitations that a controlled head-vs-head latency study is planned for future work. In practice, the extra pooling layer is lightweight compared to the 12-layer (twelve-layer) transformer encoder, and in our follow-up batched GPU inference, mDeBERTa-v3-base sustains roughly 4 to 5 (four to five) milliseconds per comment—comfortably within real-time moderation budgets.",
+        "Trong bài báo này nhóm tập trung vào chất lượng phân loại/xếp hạng trên 1 GPU RTX 4060 và đã ghi rõ trong Limitations sẽ đo độ trễ chi tiết giữa các head ở bước sau. Trên thực tế, lớp pooling nhẹ hơn rất nhiều so với 12 tầng transformer encoder, và khi chạy batch trên GPU thực tế mDeBERTa-v3-base chỉ mất khoảng 4–5 ms mỗi bình luận, đáp ứng tốt thời gian thực."
+    ),
+    (
+        "Q10 (Practical Recommendation): If a Vietnamese social media company asked you which single model from M1–M6 to deploy tomorrow, which one would you pick?",
+        "It depends on their moderation workflow. If they run fully automated filtering and want the best overall balance with minimal variance, I would recommend M3 (em-three) DLR 2-Stage (66.32% ± 0.16% — sixty-six point three two percent, plus or minus zero point one six percent) or M4 (em-four) Curriculum (66.52% — sixty-six point five two percent). However, if they operate a human-in-the-loop review queue where missing HATE speech is costly and ranking high-risk posts at the top matters most, I would deploy M6 (em-six) Focal Probe, because it achieves the highest HATE F1 at 60.97% (sixty point nine seven percent), best calibration (ECE 0.068), and top ROC-AUC at 0.8930 (zero point eight nine three zero) with a simple standard head.",
+        "Tùy quy trình kiểm duyệt của doanh nghiệp: nếu lọc tự động cần cân bằng tổng thể và ổn định cao thì chọn M3 (66,32% ± 0,16%) hoặc M4 (66,52%). Nếu vận hành hàng đợi kiểm duyệt có người rà soát, ưu tiên không bỏ sót HATE, hiệu chuẩn tốt nhất (ECE 0,068) và xếp hạng rủi ro tốt nhất thì chọn M6 Focal Probe (HATE F1 cao nhất 60,97%, ROC-AUC 0,8930, kiến trúc đơn giản dễ triển khai)."
+    ),
+    (
+        "Q11 (Abstract — Comparison vs SOTA on ViHSD): How do your Macro-F1 results (0.6638–0.6718) compare against published baselines on UIT-ViHSD such as PhoBERT, PhoBERT-CNN, or ViSoBERT?",
+        "Thank you for asking. In our external comparison table, published ViHSD baselines report 62.69% (sixty-two point six nine percent) for the original dataset baseline, 63.68% (sixty-three point six eight percent) for XLM-R, 64.20% (sixty-four point two zero percent) for mBERT, 66.07% (sixty-six point zero seven percent) for PhoBERT, and 66.43% (sixty-six point four three percent) for viBERT4news. Our recipes—reaching 66.38% on seed 42 (M3) and 66.52% three-seed mean (M4, peaking at 67.18%)—outperform prior multilingual baselines and match monolingual PhoBERT using one multilingual backbone, while sitting slightly below Vietnamese-specific ViSoBERT at 68.77% and augmented PhoBERT-CNN at 67.46%. Note that external studies differ in split handling and preprocessing.",
+        "Trong bảng đối chiếu ngoài của bài báo, các mô hình công bố trên ViHSD đạt 62,69% (baseline gốc), 63,68% (XLM-R), 64,20% (mBERT), 66,07% (PhoBERT) và 66,43% (viBERT4news). Kết quả của nhóm (M3 đạt 66,38% trên seed 42; M4 đạt trung bình 66,52% và đỉnh 67,18%) vượt các mô hình đa ngôn ngữ trước và ngang bằng PhoBERT chỉ với 1 encoder đa ngôn ngữ, chỉ thấp hơn nhẹ so với ViSoBERT (68,77%) và PhoBERT-CNN có tăng cường dữ liệu (67,46%)."
+    ),
+    (
+        "Q12 (Abstract — Recipes vs Full Factorial Ablation): In the Abstract you criticize prior papers for bundling design decisions, yet M1–M6 also bundle choices together. Why not test every factor one by one (2^5 combinations)?",
+        "That is a very fair point. A full factorial grid over 5 (five) design factors across 3 (three) seeds would require 32 times 3 equals 96 (ninety-six) full training runs, exceeding a single consumer GPU budget. Instead, we designed a targeted chain plus single-component probes: M1 to M2 isolates ONLY the custom multi-view head (+0.30%); M2 to M3 tests the combined DLR plus 2-stage plus threshold recipe; M3 to M4 swaps in the 3-stage curriculum; and M5 and M6 isolate single levers—Stage-1 duration in M5 and focal loss alone on the standard head in M6.",
+        "Một phép thử toàn phần trên 5 yếu tố qua 3 seed sẽ cần tới 32 × 3 = 96 lần chạy, vượt quá khả năng 1 GPU đơn lẻ. Vì vậy nhóm thiết kế chuỗi có chủ đích kèm đầu dò đơn lẻ: M1 → M2 tách riêng đúng custom head; M5 cô lập thời lượng Stage 1; và M6 cô lập riêng Focal loss ngay trên head chuẩn của M1."
+    ),
+    (
+        "Q13 (Abstract — How the 3-Stage Curriculum Works): The Abstract states a 'three-stage curriculum' achieved 0.6652 ± 0.0058. How did you split ViHSD into 3 difficulty stages without manual difficulty labels?",
+        "Thank you for highlighting this. In M4 (em-four), we do not sort individual comments by difficulty; instead we use a 3-stage concept curriculum over the full dataset in every stage. Stage 1 (one) trains a binary objective of OFFENSIVE versus everything else; Stage 2 (two) switches to HATE versus everything else; and Stage 3 (three) returns to the full 3-class (three-class) objective with class weights 3, 2, 1 for HATE, OFFENSIVE, and CLEAN. We keep the same 3-way head throughout and simply reinterpret the 3 logits as binary objectives in Stages 1 and 2.",
+        "Ở M4 nhóm không chia độ khó từng câu mà dùng Concept Curriculum 3 giai đoạn trên toàn bộ tập dữ liệu mỗi giai đoạn: Stage 1 tách nhị phân OFFENSIVE vs phần còn lại; Stage 2 tách HATE vs phần còn lại; Stage 3 mới phân loại 3 lớp với trọng số 3:2:1. Head 3 đầu ra được giữ nguyên xuyên suốt."
+    ),
+    (
+        "Q14 (Abstract — Seed 42 vs Seed 43 Ranking Flip): Why did M3 win seed 42 (0.6638), whereas M4 Curriculum peaked on seed 43 (0.6718) and led the 3-seed mean?",
+        "This ranking flip directly reinforces our main thesis. Because all 6 (six) recipes sit within a 0.5 to 0.8 percentage-point spread—smaller than the ±1.9% bootstrap margin—random seed initialization easily shifts which recipe ranks first in a single run. That is exactly why relying on a single seed like seed 42 (forty-two) can be misleading, and why we argue recipe selection should rely on multi-seed stability and secondary criteria like HATE recall and calibration.",
+        "Chính sự đảo thứ hạng giữa seed 42 (M3 thắng 66,38%) và seed 43 (M4 đạt đỉnh 67,18%) chứng minh luận điểm chính của bài: vì biên độ giữa các công thức nhỏ hơn sai số bootstrap (±1,9%), kết quả xếp hạng từ 1 seed rất dễ đảo chiều theo khởi tạo ngẫu nhiên."
+    ),
+    (
+        "Q15 (Abstract — Bootstrap vs 3 Seeds): Did you run the paired bootstrap test over the 3 training seeds, or over the 6,680 test comments?",
+        "They measure two complementary sources of uncertainty. We ran the 10,000-resample (ten-thousand-resample) paired bootstrap over the 6,680 (six thousand, six hundred and eighty) test comments on seed 42 to measure test-set sampling noise, yielding ~±1.9% confidence intervals and 0 out of 15 significant pairs. Separately, repeating all models across seeds 42, 43, and 44 measures training-seed variance, which stayed under 1% (0.16% to 0.97%). Both analyses lead to the same conclusion.",
+        "Hai phép đo kiểm tra 2 nguồn nhiễu khác nhau: Paired Bootstrap 10.000 lần chạy trên 6.680 mẫu test (seed 42) để đo sai số lấy mẫu (±1,9%, 0/15 cặp có ý nghĩa); còn chạy 3 seed 42–44 để đo phương sai huấn luyện (độ lệch chuẩn 0,16%–0,97%). Cả hai đều dẫn đến cùng kết luận."
+    ),
+    (
+        "Q16 (Abstract Keywords — 'Sensitive Speech Detection'): Why include 'sensitive speech detection' alongside 'hate speech detection' in the keywords? How do they differ here?",
+        "In practical Vietnamese content moderation, platforms do not only filter severe targeted hate speech (HATE against protected groups); they also moderate broader sensitive and mildly offensive expressions (OFFENSIVE profanity or personal insults). Including 'sensitive speech detection' alongside 'hate speech detection' reflects the full 3-class scope of UIT-ViHSD (CLEAN / OFFENSIVE / HATE) and aligns directly with the name of our SensitiveAI system.",
+        "Trong kiểm duyệt thực tế tại Việt Nam, hệ thống không chỉ chặn phát ngôn thù ghét nghiêm trọng (HATE) mà còn phải nhận diện nội dung nhạy cảm/xúc phạm nhẹ (OFFENSIVE). Việc thêm 'sensitive speech detection' phản ánh đúng phạm vi 3 nhãn CLEAN / OFFENSIVE / HATE và gắn liền với tên hệ thống SensitiveAI."
     ),
 ]
 
-# -----------------------------------------------------------------------------
-# 1. Inject full EN + VI script into PowerPoint Speaker Notes
-# -----------------------------------------------------------------------------
-prs = Presentation(str(PPTX_PATH))
-for idx, item in enumerate(SLIDE_SCRIPTS):
-    if idx < len(prs.slides):
-        note_text = (
-            f"[{item['time']}]  Slide {item['num']}: {item['title']}\n\n"
-            f"=== ENGLISH SCRIPT ===\n{item['en']}\n\n"
-            f"=== TIẾNG VIỆT (GHI CHÚ) ===\n{item['vi']}"
-        )
-        prs.slides[idx].notes_slide.notes_text_frame.text = note_text
+POLITE_PHRASES = [
+    ("Khi cần 2–3 giây suy nghĩ", "Thank you for that insightful question, Professor. Let me address this from our experimental results..."),
+    ("Khi nghe chưa rõ câu hỏi", "Excuse me, Professor, could you please repeat the last part of your question so I can answer it accurately?"),
+    ("Khi GS góp ý mở rộng hay (không có trong bài)", "That is a very valuable suggestion. We did not test that in the current scope, and we will definitely include it in our future work."),
+    ("Khi kết thúc phần trả lời", "I hope that answers your question. Thank you, Professor!"),
+]
 
-prs.save(str(PPTX_PATH))
-print(f"Updated Speaker Notes in {PPTX_PATH}")
+HARD_WORD_PRON = {
+    "Ablation": "áp-LÂY-shừn", "ablation": "áp-LÂY-shừn",
+    "Optimization": "óp-ti-mai-ZÂY-shừn", "optimization": "óp-ti-mai-ZÂY-shừn",
+    "optimizer": "ÓP-ti-mai-zơ", "optimizers": "ÓP-ti-mai-zơz",
+    "Recipes": "RÉ-si-piz", "recipes": "RÉ-si-piz", "recipe": "RÉ-si-pi",
+    "co-authored": "kô-O-thợt", "motivation": "mô-ti-VÂY-shừn", "protocol": "PRÔ-tờ-kôn",
+    "takeaways": "TÂY-kơ-uâyz", "imbalanced": "im-BA-lầnst", "severely": "si-VIA-li",
+    "omitted": "ô-MI-tịt", "diacritics": "đai-ờ-KRI-tiks", "abbreviations": "ơ-bri-vi-ÂY-shừnz",
+    "curricula": "kơ-RI-kiu-lờ", "curriculum": "kơ-RI-kiu-lừm", "Curriculum": "kơ-RI-kiu-lừm",
+    "evaluate": "i-VA-liu-ây", "validation": "va-li-ĐÂY-shừn", "accuracy": "A-kiu-rơ-si",
+    "primary": "PRAI-mơ-ri", "metric": "MÉ-trik", "leakage": "LI-kịt-j", "bootstrap": "BÚT-stráp",
+    "discriminative": "đis-KRI-mi-nây-tiv", "embeddings": "em-BÉ-đingz", "concatenates": "kơn-KA-tơ-nâyts",
+    "attention": "ờ-TEN-shừn", "isolates": "AI-sơ-lâyts", "isolate": "AI-sơ-lâyt",
+    "focal": "FÔ-kồl", "Focal": "FÔ-kồl", "statistically": "stơ-TIS-ti-kơ-li", "significant": "sig-NI-fi-kừnt",
+    "deviation": "đi-vi-ÂY-shừn", "deviations": "đi-vi-ÂY-shừnz", "objective": "ớp-JÉK-tiv",
+    "plateau": "pla-TÔ", "saturated": "SA-chơ-rây-tịt", "bottleneck": "BÓ-tồl-nék",
+    "ambiguous": "am-BI-giu-ớt", "confusion": "kơn-FIU-zhừn", "matrices": "MÂY-tri-siz",
+    "conversely": "kơn-VỚT-sli", "Conversely": "kơn-VỚT-sli", "calibration": "ka-li-BRÂY-shừn",
+    "queues": "kiuz", "queue": "kiu", "precision": "pri-SI-zhừn", "Precision": "pri-SI-zhừn",
+    "aggressive": "ờ-GRE-siv", "degrade": "đi-GRÂY-đ", "degrades": "đi-GRÂY-đz",
+    "summarize": "SĂ-mơ-raiz", "hybrids": "HAI-britz", "lexicon": "LÉK-si-kơn",
+    "ceiling": "SI-ling", "supervision": "su-pơ-VI-zhừn", "latency": "LÂY-từn-si",
+    "artifacts": "A-ti-fákts", "inference": "IN-fơ-rừns", "overfitting": "ô-vơ-FI-ting",
+    "convergence": "kơn-VƠ-jừns", "confounding": "kơn-FAO-đing", "multilingual": "măl-ti-LIN-guồl",
+    "bilingual": "bai-LIN-guồl", "generalize": "JÉ-nơ-rơ-laiz", "limitations": "li-mi-TÂY-shừnz",
+    "Limitations": "li-mi-TÂY-shừnz", "variance": "VE-ri-ừns", "guaranteed": "ga-rừn-TI-đ",
+    "subjective": "sấp-JÉK-tiv", "profanity": "prơ-FA-nơ-ti", "augmentation": "o-gmen-TÂY-shừn",
+    "conservative": "kơn-SƠ-vơ-tiv", "comparability": "kơm-pe-rơ-BI-lơ-ti",
+    "vulnerable": "VĂL-nơ-rơ-bồl", "obfuscation": "óp-fớt-SKÂY-shừn", "triage": "tri-AJ",
+    "insightful": "IN-sai-fồl", "accurately": "A-kiu-rơt-li", "valuable": "VA-liu-ơ-bồl",
+    "suggestion": "sơ-JÉS-chừn", "Holm-Bonferroni": "hôm bon-fe-RÔ-ni", "ViHOS": "vi-hót",
+    "PhoBERT": "fơ-BỚT", "ViSoBERT": "vi-sô-BỚT", "XLM-R": "ék-eo-em-A", "UIT-ViHSD": "diu-ai-ti vi-ết-ét-đi",
+}
 
-# -----------------------------------------------------------------------------
-# 2. Build Word Document (.docx) with EN + VI Script + Q&A Cheat Sheet
-# -----------------------------------------------------------------------------
-doc = Document()
-
-# Margins
-for sec in doc.sections:
-    sec.top_margin = Inches(0.8)
-    sec.bottom_margin = Inches(0.8)
-    sec.left_margin = Inches(0.85)
-    sec.right_margin = Inches(0.85)
-
-# Default style
-normal = doc.styles["Normal"]
-normal.font.name = "Calibri"
-normal.font.size = Pt(11)
-normal.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
-
-NAVY_HEX = "0F2240"
-TEAL_HEX = "0B7A8A"
-LIGHT_BG_HEX = "EEF6F8"
-
-
-def set_cell_shading(cell, hex_color):
-    tcPr = cell._tc.get_or_add_tcPr()
-    shd = OxmlElement("w:shd")
-    shd.set(qn("w:fill"), hex_color)
-    tcPr.append(shd)
-
-
-# Title Block
-p_title = doc.add_paragraph()
-p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = p_title.add_run("ICEIR 2026 — 10-MINUTE PRESENTATION SCRIPT (EN + VI)")
-r.bold = True
-r.font.size = Pt(18)
-r.font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
-
-p_sub = doc.add_paragraph()
-p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r2 = p_sub.add_run(
-    "SensitiveAI: An Ablation Study of Optimization Recipes for Vietnamese Hate Speech Detection\n"
-    "Authors: Pham Kha Vy, Cao Hong Nga* (FPT University, Can Tho, Vietnam)\n"
-    "Format: 10 minutes Presentation (~1,250 words @ ~125 wpm)  +  10 minutes Q&A"
+_HARD_PATTERN = re.compile(
+    r"\b(" + "|".join(re.escape(k) for k in sorted(HARD_WORD_PRON, key=len, reverse=True)) + r")\b(?!\s*\()"
 )
-r2.font.size = Pt(10.5)
-r2.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
 
-# Timing overview table
-h_time = doc.add_heading("1. Timing Overview (10-Minute Schedule)", level=1)
-h_time.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
 
-tbl = doc.add_table(rows=1, cols=3)
-tbl.style = "Table Grid"
-hdr = tbl.rows[0].cells
-for i, text in enumerate(["Slide", "Topic", "Time Budget"]):
-    hdr[i].text = text
-    set_cell_shading(hdr[i], NAVY_HEX)
-    p = hdr[i].paragraphs[0]
-    p.runs[0].bold = True
-    p.runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
-    p.runs[0].font.size = Pt(10.5)
+def annotate_pron(text: str) -> str:
+    return _HARD_PATTERN.sub(lambda m: f"{m.group(1)} ({HARD_WORD_PRON[m.group(1)]})", text)
 
-for item in SLIDE_SCRIPTS[:10]:
-    row = tbl.add_row().cells
-    row[0].text = f"Slide {item['num']}"
-    row[1].text = item["title"]
-    row[2].text = item["time"]
-    for c in row:
-        c.paragraphs[0].runs[0].font.size = Pt(10)
 
-doc.add_paragraph()
+if __name__ == "__main__":
+    doc = Document()
+    for sec in doc.sections:
+        sec.top_margin = Inches(0.75)
+        sec.bottom_margin = Inches(0.75)
+        sec.left_margin = Inches(0.8)
+        sec.right_margin = Inches(0.8)
 
-# Main Slide-by-Slide Script
-h_script = doc.add_heading("2. Slide-by-Slide Presentation Script (English & Vietnamese)", level=1)
-h_script.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+    normal = doc.styles["Normal"]
+    normal.font.name = "Calibri"
+    normal.font.size = Pt(11)
+    normal.font.color.rgb = RGBColor(0x1E, 0x29, 0x3B)
 
-for item in SLIDE_SCRIPTS:
-    h = doc.add_heading(f"Slide {item['num']}: {item['title']}   [{item['time']}]", level=2)
-    h.runs[0].font.color.rgb = RGBColor(0x0B, 0x7A, 0x8A)
+    NAVY_HEX = "0F2240"
 
-    # English block
-    p_en_lbl = doc.add_paragraph()
-    p_en_lbl.paragraph_format.space_after = Pt(2)
-    ren = p_en_lbl.add_run("ENGLISH SCRIPT:")
-    ren.bold = True
-    ren.font.size = Pt(10.5)
-    ren.font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+    def set_cell_shading(cell, hex_color):
+        tcPr = cell._tc.get_or_add_tcPr()
+        shd = OxmlElement("w:shd")
+        shd.set(qn("w:fill"), hex_color)
+        tcPr.append(shd)
 
-    for para_txt in item["en"].split("\n\n"):
-        p = doc.add_paragraph(para_txt)
-        p.paragraph_format.space_after = Pt(5)
-        p.runs[0].font.size = Pt(11)
+    p_title = doc.add_paragraph()
+    p_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p_title.add_run("ICEIR 2026 — 15-MINUTE PRESENTATION & Q&A KIT (EN + VI)")
+    r.bold = True
+    r.font.size = Pt(17)
+    r.font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
 
-    # Vietnamese block
-    p_vi_lbl = doc.add_paragraph()
-    p_vi_lbl.paragraph_format.space_before = Pt(3)
-    p_vi_lbl.paragraph_format.space_after = Pt(2)
-    rvi = p_vi_lbl.add_run("BẢN DỊCH TIẾNG VIỆT (ĐỂ HIỂU Ý & LUYỆN TẬP):")
-    rvi.bold = True
-    rvi.font.size = Pt(10.5)
-    rvi.font.color.rgb = RGBColor(0x64, 0x74, 0x8B)
+    p_sub = doc.add_paragraph()
+    p_sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r2 = p_sub.add_run(
+        "SensitiveAI: An Ablation Study of Optimization Recipes for Vietnamese Hate Speech Detection\n"
+        "Pham Kha Vy, Cao Hong Nga* (FPT University, Can Tho, Vietnam)\n"
+        "Duration: ~15 min Presentation (with spoken numbers & inline phonetics) + Q&A"
+    )
+    r2.font.size = Pt(10.5)
+    r2.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
 
-    for para_txt in item["vi"].split("\n\n"):
-        p = doc.add_paragraph(para_txt)
-        p.paragraph_format.space_after = Pt(6)
-        p.runs[0].italic = True
-        p.runs[0].font.size = Pt(10.5)
-        p.runs[0].font.color.rgb = RGBColor(0x33, 0x41, 0x55)
+    h1 = doc.add_heading("1. Quick Pronunciation Guide & 15-Minute Schedule", level=1)
+    h1.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
 
-# Q&A Section
-doc.add_page_break()
-h_qa = doc.add_heading("3. 10-Minute Q&A Preparation (Anticipated Questions — EN & VI)", level=1)
-h_qa.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+    ptbl = doc.add_table(rows=1, cols=2)
+    ptbl.style = "Table Grid"
+    for i, txt in enumerate(["Thuật ngữ / Ký hiệu", "Cách đọc tiếng Anh chuẩn"]):
+        ptbl.rows[0].cells[i].text = txt
+        set_cell_shading(ptbl.rows[0].cells[i], NAVY_HEX)
+        p = ptbl.rows[0].cells[i].paragraphs[0]
+        p.runs[0].bold = True
+        p.runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        p.runs[0].font.size = Pt(10)
 
-for q, a_en, a_vi in QA_ITEMS:
-    pq = doc.add_paragraph()
-    pq.paragraph_format.space_before = Pt(8)
-    pq.paragraph_format.space_after = Pt(3)
-    rq = pq.add_run(q)
-    rq.bold = True
-    rq.font.size = Pt(11.5)
-    rq.font.color.rgb = RGBColor(0x0B, 0x7A, 0x8A)
+    for term, pron in PRONUNCIATION_GUIDE:
+        row = ptbl.add_row().cells
+        row[0].text = term
+        row[1].text = pron
+        row[0].paragraphs[0].runs[0].bold = True
+        for c in row:
+            c.paragraphs[0].runs[0].font.size = Pt(10)
 
-    pa_en = doc.add_paragraph()
-    pa_en.paragraph_format.space_after = Pt(3)
-    r1 = pa_en.add_run("Answer (EN): ")
-    r1.bold = True
-    r2 = pa_en.add_run(a_en)
+    doc.add_paragraph()
 
-    pa_vi = doc.add_paragraph()
-    pa_vi.paragraph_format.space_after = Pt(6)
-    r3 = pa_vi.add_run("Trả lời (VI): ")
-    r3.bold = True
-    r3.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
-    r4 = pa_vi.add_run(a_vi)
-    r4.italic = True
-    r4.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
+    ttbl = doc.add_table(rows=1, cols=3)
+    ttbl.style = "Table Grid"
+    for i, txt in enumerate(["Slide", "Topic", "Time Budget"]):
+        ttbl.rows[0].cells[i].text = txt
+        set_cell_shading(ttbl.rows[0].cells[i], NAVY_HEX)
+        p = ttbl.rows[0].cells[i].paragraphs[0]
+        p.runs[0].bold = True
+        p.runs[0].font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF)
+        p.runs[0].font.size = Pt(10)
 
-doc.save(str(DOCX_PATH))
-print(f"Saved bilingual Word script to {DOCX_PATH}")
+    for item in SLIDE_SCRIPTS[:10]:
+        row = ttbl.add_row().cells
+        row[0].text = f"Slide {item['num']}"
+        row[1].text = item["title"]
+        row[2].text = item["time"]
+        for c in row:
+            c.paragraphs[0].runs[0].font.size = Pt(10)
+
+    doc.add_page_break()
+    h2 = doc.add_heading("2. Full 15-Minute Slide-by-Slide Script (English + Vietnamese Phonetics)", level=1)
+    h2.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+
+    for item in SLIDE_SCRIPTS:
+        h = doc.add_heading(f"Slide {item['num']}: {item['title']}   [{item['time']}]", level=2)
+        h.runs[0].font.color.rgb = RGBColor(0x0B, 0x7A, 0x8A)
+        for para_txt in annotate_pron(item["en"]).split("\n\n"):
+            p = doc.add_paragraph(para_txt)
+            p.paragraph_format.space_after = Pt(5)
+            p.runs[0].font.size = Pt(11)
+
+    doc.add_page_break()
+    h3 = doc.add_heading("3. Q&A Prep — 10 Anticipated Professor Questions (EN + VI)", level=1)
+    h3.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+
+    for q, a_en, a_vi in QA_ITEMS:
+        pq = doc.add_paragraph()
+        pq.paragraph_format.space_before = Pt(8)
+        pq.paragraph_format.space_after = Pt(3)
+        rq = pq.add_run(q)
+        rq.bold = True
+        rq.font.size = Pt(11)
+        rq.font.color.rgb = RGBColor(0x0B, 0x7A, 0x8A)
+
+        pa_en = doc.add_paragraph()
+        pa_en.paragraph_format.space_after = Pt(3)
+        r1 = pa_en.add_run("Answer (EN): ")
+        r1.bold = True
+        pa_en.add_run(annotate_pron(a_en))
+
+        pa_vi = doc.add_paragraph()
+        pa_vi.paragraph_format.space_after = Pt(6)
+        r3 = pa_vi.add_run("Trả lời (VI): ")
+        r3.bold = True
+        r3.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
+        r4 = pa_vi.add_run(a_vi)
+        r4.italic = True
+        r4.font.color.rgb = RGBColor(0x47, 0x55, 0x69)
+
+    h4 = doc.add_heading("4. Polite Conference Q&A Phrases", level=1)
+    h4.runs[0].font.color.rgb = RGBColor(0x0F, 0x22, 0x40)
+    for ctx, phrase in POLITE_PHRASES:
+        p = doc.add_paragraph()
+        p.paragraph_format.space_after = Pt(4)
+        r1 = p.add_run(f"• {ctx}: ")
+        r1.bold = True
+        p.add_run(f'"{annotate_pron(phrase)}"')
+
+    doc.save(str(DOCX_PATH))
+    total_en_words = sum(len(re.sub(r"\([^)]*\)", "", s["en"]).split()) for s in SLIDE_SCRIPTS[:10])
+    print(f"Saved 15-min EN+VI Word script to {DOCX_PATH} ({total_en_words} EN words, ~{total_en_words/100:.1f} min @ 100 wpm)")
